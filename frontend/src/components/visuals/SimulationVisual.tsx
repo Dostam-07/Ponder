@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import type { SimSpec } from "@canvas-learn/shared";
 import { computeSim } from "../../lib/simulations";
+import { cssVar } from "../../lib/cssVar";
 
-const ACCENT = "#8b7cf6";
-const ACCENT_SOFT = "#a78bfa";
-const GRID = "#2a323c";
-const TEXT = "#a8b2bd";
+const accent = () => cssVar("--c-chart-1");
+const accentSoft = () => cssVar("--c-chart-1", 0.65);
+const grid = () => cssVar("--c-visual-grid");
+const text = () => cssVar("--c-visual-muted");
 
 const W = 420;
 const H = 240;
@@ -28,16 +29,16 @@ function ProjectileSvg({ v0, angle }: { v0: number; angle: number }) {
   const apex = res.points.reduce((best, p) => (p.y > best.y ? p : best), res.points[0]!);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <path d={path} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
-      <circle cx={sx(apex.x)} cy={sy(apex.y)} r={4} fill={ACCENT_SOFT} />
-      <circle cx={sx(res.range)} cy={H - PAD} r={3} fill={TEXT} />
-      <text x={sx(apex.x)} y={sy(apex.y) - 8} fill={TEXT} fontSize={11} textAnchor="middle">apex</text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <path d={path} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
+      <circle cx={sx(apex.x)} cy={sy(apex.y)} r={4} fill={accentSoft()} />
+      <circle cx={sx(res.range)} cy={H - PAD} r={3} fill={text()} />
+      <text x={sx(apex.x)} y={sy(apex.y) - 8} fill={text()} fontSize={11} textAnchor="middle">apex</text>
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
         range {res.range} m · {res.flightTime}s
       </text>
-      <text x={PAD} y={PAD - 8} fill={TEXT} fontSize={11}>
+      <text x={PAD} y={PAD - 8} fill={text()} fontSize={11}>
         max height {res.maxHeight.toFixed(1)} m
       </text>
     </>
@@ -62,19 +63,19 @@ function CompoundSvg(props: { principal: number; annual_rate: number; years: num
   const fmt = (n: number) => (Math.abs(n) >= 1000 ? `$${(n / 1000).toFixed(1)}k` : `$${Math.round(n)}`);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <path d={area} fill={ACCENT} opacity={0.12} />
-      <path d={line} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
-      <line x1={PAD} y1={sy(principal)} x2={W - PAD} y2={sy(principal)} stroke={GRID} strokeDasharray="4 3" />
-      <circle cx={sx(last.year)} cy={sy(last.balance)} r={4} fill={ACCENT_SOFT} />
-      <text x={sx(last.year)} y={sy(last.balance) - 8} fill={ACCENT_SOFT} fontSize={11} textAnchor="end">
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <path d={area} fill={accent()} opacity={0.12} />
+      <path d={line} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
+      <line x1={PAD} y1={sy(principal)} x2={W - PAD} y2={sy(principal)} stroke={grid()} strokeDasharray="4 3" />
+      <circle cx={sx(last.year)} cy={sy(last.balance)} r={4} fill={accentSoft()} />
+      <text x={sx(last.year)} y={sy(last.balance) - 8} fill={accentSoft()} fontSize={11} textAnchor="end">
         {fmt(res.finalBalance)}
       </text>
-      <text x={PAD} y={PAD - 8} fill={TEXT} fontSize={11}>
+      <text x={PAD} y={PAD - 8} fill={text()} fontSize={11}>
         interest earned {fmt(res.totalInterest)}
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">{maxYear} yrs</text>
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">{maxYear} yrs</text>
     </>
   );
 }
@@ -89,7 +90,7 @@ function BinomialSvg({ n, p }: { n: number; p: number }) {
   const sy = (prob: number) => scale(prob, res.maxProb, H - PAD, PAD + 6);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
       {res.bars.map((b) => (
         <rect
           key={b.k}
@@ -98,14 +99,14 @@ function BinomialSvg({ n, p }: { n: number; p: number }) {
           width={barW * 0.76}
           height={H - PAD - sy(b.prob)}
           rx={2}
-          fill={Math.abs(b.k - res.mean) < 0.75 ? ACCENT : "#4b5563"}
+          fill={Math.abs(b.k - res.mean) < 0.75 ? accent() : cssVar("--c-visual-border")}
         />
       ))}
-      <line x1={sx(res.mean)} y1={PAD} x2={sx(res.mean)} y2={H - PAD} stroke={ACCENT_SOFT} strokeDasharray="4 3" />
-      <text x={sx(res.mean)} y={PAD - 8} fill={ACCENT_SOFT} fontSize={11} textAnchor="middle">
+      <line x1={sx(res.mean)} y1={PAD} x2={sx(res.mean)} y2={H - PAD} stroke={accentSoft()} strokeDasharray="4 3" />
+      <text x={sx(res.mean)} y={PAD - 8} fill={accentSoft()} fontSize={11} textAnchor="middle">
         mean {res.mean.toFixed(1)}
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
         P(k), σ = {res.sd.toFixed(2)}
       </text>
     </>
@@ -131,19 +132,19 @@ function PendulumSvg({ length, gravity, damping, start_angle }: { length: number
   const nonlinear = res.period - res.periodSmallAngle > 0.02 * res.periodSmallAngle;
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={sy(0)} x2={W - PAD} y2={sy(0)} stroke={GRID} strokeDasharray="4 3" />
-      <path d={line} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={sy(0)} x2={W - PAD} y2={sy(0)} stroke={grid()} strokeDasharray="4 3" />
+      <path d={line} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
       {/* one measured period bracket */}
-      <line x1={sx(0)} y1={PAD - 2} x2={sx(Math.min(res.period, tMax))} y2={PAD - 2} stroke={ACCENT_SOFT} strokeWidth={1.5} />
-      <text x={sx(Math.min(res.period, tMax) / 2)} y={PAD - 8} fill={ACCENT_SOFT} fontSize={11} textAnchor="middle">
+      <line x1={sx(0)} y1={PAD - 2} x2={sx(Math.min(res.period, tMax))} y2={PAD - 2} stroke={accentSoft()} strokeWidth={1.5} />
+      <text x={sx(Math.min(res.period, tMax) / 2)} y={PAD - 8} fill={accentSoft()} fontSize={11} textAnchor="middle">
         T = {res.period.toFixed(2)}s{nonlinear ? ` (small-angle ${res.periodSmallAngle.toFixed(2)}s)` : ""}
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
         amplitude {res.amplitudeStart.toFixed(0)}° → {res.amplitudeEnd.toFixed(0)}°
         {damping > 0 ? " (damped)" : " (undamped)"}
       </text>
-      <text x={PAD} y={H - PAD + 16} fill={TEXT} fontSize={11}>
+      <text x={PAD} y={H - PAD + 16} fill={text()} fontSize={11}>
         L = {length} m · g = {gravity} m/s²
       </text>
     </>
@@ -161,22 +162,22 @@ function RcSvg({ voltage, resistance, capacitance }: { voltage: number; resistan
   const tauX = sx(res.tau);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={sy(res.voltage)} x2={W - PAD} y2={sy(res.voltage)} stroke={GRID} strokeDasharray="2 3" />
-      <path d={toPath(res.charge)} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={sy(res.voltage)} x2={W - PAD} y2={sy(res.voltage)} stroke={grid()} strokeDasharray="2 3" />
+      <path d={toPath(res.charge)} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
       <path d={toPath(res.discharge)} fill="none" stroke="#34d399" strokeWidth={2} strokeDasharray="5 4" strokeLinecap="round" />
       {/* τ marker: at t=τ the capacitor has 63.2% of V0 */}
-      <line x1={tauX} y1={sy(res.vAtTau)} x2={tauX} y2={H - PAD} stroke={ACCENT_SOFT} strokeDasharray="3 3" />
-      <circle cx={tauX} cy={sy(res.vAtTau)} r={3.5} fill={ACCENT_SOFT} />
-      <text x={tauX + 4} y={sy(res.vAtTau) - 6} fill={ACCENT_SOFT} fontSize={11}>
+      <line x1={tauX} y1={sy(res.vAtTau)} x2={tauX} y2={H - PAD} stroke={accentSoft()} strokeDasharray="3 3" />
+      <circle cx={tauX} cy={sy(res.vAtTau)} r={3.5} fill={accentSoft()} />
+      <text x={tauX + 4} y={sy(res.vAtTau) - 6} fill={accentSoft()} fontSize={11}>
         τ = {res.tau >= 1 ? `${res.tau.toFixed(1)}s` : `${Math.round(res.tau * 1000)}ms`} → 63.2%
       </text>
-      <text x={PAD} y={sy(res.voltage) - 5} fill={TEXT} fontSize={11}>
+      <text x={PAD} y={sy(res.voltage) - 5} fill={text()} fontSize={11}>
         {res.voltage} V (supply)
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
-        <tspan fill={ACCENT}>—</tspan> charge   <tspan fill="#34d399">---</tspan> discharge · 99% at {res.tTo99 >= 1 ? `${res.tTo99.toFixed(1)}s` : `${Math.round(res.tTo99 * 1000)}ms`}
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
+        <tspan fill={accent()}>-</tspan> charge   <tspan fill={cssVar("--c-chart-3")}>---</tspan> discharge · 99% at {res.tTo99 >= 1 ? `${res.tTo99.toFixed(1)}s` : `${Math.round(res.tTo99 * 1000)}ms`}
       </text>
     </>
   );
@@ -195,23 +196,23 @@ function LogisticSvg({ p0, k, r }: { p0: number; k: number; r: number }) {
   const infX = sx(res.tInflection);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={kY} x2={W - PAD} y2={kY} stroke={GRID} strokeDasharray="4 3" />
-      <path d={line} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={kY} x2={W - PAD} y2={kY} stroke={grid()} strokeDasharray="4 3" />
+      <path d={line} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
       {/* inflection: fastest growth at P = K/2 */}
-      <line x1={infX} y1={halfY} x2={infX} y2={H - PAD} stroke={ACCENT_SOFT} strokeDasharray="3 3" />
-      <circle cx={infX} cy={halfY} r={3.5} fill={ACCENT_SOFT} />
-      <text x={infX + 5} y={halfY - 6} fill={ACCENT_SOFT} fontSize={11}>
+      <line x1={infX} y1={halfY} x2={infX} y2={H - PAD} stroke={accentSoft()} strokeDasharray="3 3" />
+      <circle cx={infX} cy={halfY} r={3.5} fill={accentSoft()} />
+      <text x={infX + 5} y={halfY - 6} fill={accentSoft()} fontSize={11}>
         fastest growth: {res.maxGrowth >= 100 ? Math.round(res.maxGrowth) : res.maxGrowth.toFixed(1)}/unit
       </text>
-      <text x={W - PAD - 2} y={kY - 5} fill={TEXT} fontSize={11} textAnchor="end">
+      <text x={W - PAD - 2} y={kY - 5} fill={text()} fontSize={11} textAnchor="end">
         carrying capacity K = {k}
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
         {res.tDouble !== null ? `doubles in ${res.tDouble.toFixed(1)} units · ` : ""}reaches ~K at t ≈ {res.horizon}
       </text>
-      <text x={PAD} y={H - PAD + 16} fill={TEXT} fontSize={11}>
+      <text x={PAD} y={H - PAD + 16} fill={text()} fontSize={11}>
         P₀ = {p0} · r = {r}
       </text>
     </>
@@ -232,21 +233,21 @@ function SirSvg({ population, initial_infected, beta, gamma }: { population: num
   const peakY = sy(res.peakInfected);
   return (
     <>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
-      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={GRID} strokeWidth={1} />
+      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
+      <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke={grid()} strokeWidth={1} />
       <path d={toPath("s")} fill="none" stroke="#60a5fa" strokeWidth={2} />
-      <path d={toPath("i")} fill="none" stroke={ACCENT} strokeWidth={2.5} strokeLinecap="round" />
+      <path d={toPath("i")} fill="none" stroke={accent()} strokeWidth={2.5} strokeLinecap="round" />
       <path d={toPath("r")} fill="none" stroke="#34d399" strokeWidth={2} />
-      <line x1={peakX} y1={peakY} x2={peakX} y2={H - PAD} stroke={ACCENT_SOFT} strokeDasharray="3 3" />
-      <circle cx={peakX} cy={peakY} r={3.5} fill={ACCENT_SOFT} />
-      <text x={peakX + 4} y={peakY - 6} fill={ACCENT_SOFT} fontSize={11}>
+      <line x1={peakX} y1={peakY} x2={peakX} y2={H - PAD} stroke={accentSoft()} strokeDasharray="3 3" />
+      <circle cx={peakX} cy={peakY} r={3.5} fill={accentSoft()} />
+      <text x={peakX + 4} y={peakY - 6} fill={accentSoft()} fontSize={11}>
         peak {Math.round(res.peakInfected * 100)}% on day {Math.round(res.peakDay)}
       </text>
-      <text x={W - PAD} y={H - PAD + 16} fill={TEXT} fontSize={11} textAnchor="end">
+      <text x={W - PAD} y={H - PAD + 16} fill={text()} fontSize={11} textAnchor="end">
         R₀ = {res.r0} {res.r0 < 1 ? "(dies out)" : ""} · final size {Math.round(res.finalSize * 100)}%
       </text>
-      <text x={PAD} y={H - PAD + 16} fill={TEXT} fontSize={11}>
-        <tspan fill="#60a5fa">S</tspan> / <tspan fill={ACCENT}>I</tspan> / <tspan fill="#34d399">R</tspan> of {population.toLocaleString()}
+      <text x={PAD} y={H - PAD + 16} fill={text()} fontSize={11}>
+        <tspan fill={cssVar("--c-chart-2")}>S</tspan> / <tspan fill={accent()}>I</tspan> / <tspan fill={cssVar("--c-chart-3")}>R</tspan> of {population.toLocaleString()}
       </text>
     </>
   );
@@ -254,7 +255,7 @@ function SirSvg({ population, initial_infected, beta, gamma }: { population: num
 
 /**
  * Interactive simulation (roadmap 4): sliders drive `computeSim`, and the SVG
- * re-renders from the live values — manipulable, not a static picture.
+ * re-renders from the live values - manipulable, not a static picture.
  */
 export function SimulationVisual({ spec }: { spec: SimSpec }) {
   const [values, setValues] = useState<Record<string, number>>(() => {
@@ -301,14 +302,14 @@ export function SimulationVisual({ spec }: { spec: SimSpec }) {
         )}
       </svg>
 
-      {spec.title && <p className="text-xs font-medium text-fog-100 mt-2">{spec.title}</p>}
+      {spec.title && <p className="text-xs font-medium text-ink-100 mt-2">{spec.title}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-2">
         {spec.params.map((p) => (
           <label key={p.key} className="block">
-            <span className="flex justify-between text-[11px] text-fog-300">
+            <span className="flex justify-between text-micro text-ink-300">
               <span>{p.label}</span>
-              <span className="text-spark-300 tabular-nums">
+              <span className="text-amber-300 tabular-nums">
                 {values[p.key] ?? p.value}
                 {p.unit ? ` ${p.unit}` : ""}
               </span>
@@ -320,14 +321,14 @@ export function SimulationVisual({ spec }: { spec: SimSpec }) {
               step={p.step}
               value={values[p.key] ?? p.value}
               onChange={(e) => set(p.key, Number(e.target.value))}
-              className="mt-1 w-full accent-spark-500"
+              className="mt-1 w-full accent-amber-500"
               aria-label={p.label}
             />
           </label>
         ))}
       </div>
 
-      {spec.caption && <p className="text-[11px] text-fog-400 mt-2">{spec.caption}</p>}
+      {spec.caption && <p className="text-micro text-ink-400 mt-2">{spec.caption}</p>}
     </div>
   );
 }

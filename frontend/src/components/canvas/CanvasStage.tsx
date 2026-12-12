@@ -30,7 +30,7 @@ import {
 import { ZoomInIcon, ZoomOutIcon, MaximizeIcon, UndoIcon, RedoIcon } from "../ui/Icons";
 import { api } from "../../lib/api";
 
-/** How long the layout must be size-stable before the focus animation runs (debounce, not a content wait — it resets on every re-measure). */
+/** How long the layout must be size-stable before the focus animation runs (debounce, not a content wait - it resets on every re-measure). */
 const FOCUS_STABLE_MS = 450;
 /** Duration of the pan-and-zoom animation. */
 const FOCUS_ANIM_MS = 600;
@@ -55,8 +55,8 @@ export function CanvasStage({ onAsk }: Props) {
 
   // React Flow v12 (controlled `nodes` prop): measured dimensions live in the
   // flow store's `nodeLookup`, NOT on the nodes we pass as props. To make the
-  // flow aware of sizes — and to re-render this component exactly when a node
-  // is (re)measured (card grows while streaming, visual renders later) — we
+  // flow aware of sizes - and to re-render this component exactly when a node
+  // is (re)measured (card grows while streaming, visual renders later) - we
   // subscribe to a derived size list and carry `measured` back onto our node
   // props (see the nodes memo below). This is the event source for all
   // viewport logic; no polling, no arbitrary waits.
@@ -74,9 +74,9 @@ export function CanvasStage({ onAsk }: Props) {
   // Reactive view of the flow's nodes (positions + the carried-over `measured` sizes).
   const flowNodes = useNodes();
 
-  // Roadmap E — collapse measurement BURSTS into one re-adopt. Under culling,
+  // Roadmap E - collapse measurement BURSTS into one re-adopt. Under culling,
   // zooming across the LOD threshold remounts many cards at once, and each
-  // measurement event used to re-adopt the nodes array mid-zoom-animation —
+  // measurement event used to re-adopt the nodes array mid-zoom-animation -
   // which swallowed the zoom (live E2E: zoom-in needed 2-4 clicks per step,
   // sometimes stuck until reload). The flow now receives updated sizes at most
   // once per 80ms of quiescence: auto-focus (450ms debounce) is unaffected,
@@ -111,11 +111,11 @@ export function CanvasStage({ onAsk }: Props) {
     }
     return {
       box: entitiesBBox(entries, 40),
-      // True when every node of this canvas has a measured size — the signal
+      // True when every node of this canvas has a measured size - the signal
       // that an ESTIMATED fit (below) can be corrected to the exact one.
       allMeasured: entries.length > 0 && allMeasured,
     };
-    // debouncedDims re-runs this when nodes (re)measure (batched) — only
+    // debouncedDims re-runs this when nodes (re)measure (batched) - only
     // matters if the one-shot fit has not fired yet.
   }, [store.order, store.nodes, debouncedDims, flowStore]);
   const allBox = allBoxInfo.box;
@@ -131,7 +131,7 @@ export function CanvasStage({ onAsk }: Props) {
     const saved = useCanvasStore.getState().viewports[canvasId];
     if (saved) {
       fittedRef.current = { canvasId, exact: true };
-      setViewport(saved, { duration: 0 }); // back where the user left off — no cross-canvas animation
+      setViewport(saved, { duration: 0 }); // back where the user left off - no cross-canvas animation
       return;
     }
     const pane = paneRef.current;
@@ -141,24 +141,24 @@ export function CanvasStage({ onAsk }: Props) {
 
     if (allMeasuredNow) {
       // Every node has a measured size → EXACT fit. This is either the first
-      // shot (small canvases — identical to the pre-culling behavior) or the
+      // shot (small canvases - identical to the pre-culling behavior) or the
       // one-time correction of an estimated fit (lands within ~2 frames, so it
       // is an invisible snap, never a post-focus yank).
       fittedRef.current = { canvasId, exact: true };
-      setViewport(fitAllViewport(allBox, { width: pane.clientWidth, height: pane.clientHeight }), {
+      setViewport(fitAllViewport(allBox, usablePane(pane)), {
         duration: cur?.canvasId === canvasId ? 0 : 400,
       });
     } else if (cur?.canvasId !== canvasId) {
-      // First visit, sizes not all known yet — on a large canvas under culling
+      // First visit, sizes not all known yet - on a large canvas under culling
       // this NEVER changes (off-screen nodes are never measured), so take the
       // estimated fit now instead of the old behavior (wait forever → viewport
       // stuck at {0,0,1}). The correction above runs if measurements do land.
-      // An EMPTY canvas (allBox null) never gets here — preserving the
+      // An EMPTY canvas (allBox null) never gets here - preserving the
       // "fresh answer stuck top-left" fix: the fit fires when the first card exists.
       fittedRef.current = { canvasId, exact: false };
-      setViewport(fitAllViewport(allBox, { width: pane.clientWidth, height: pane.clientHeight }), { duration: 400 });
+      setViewport(fitAllViewport(allBox, usablePane(pane)), { duration: 400 });
     }
-    // Deliberately NOT fitting on every nodes change — new answers are handled
+    // Deliberately NOT fitting on every nodes change - new answers are handled
     // by the auto-focus effect below (fitting everything is exactly the old bug).
   }, [canvasId, allBox, allMeasuredNow, setViewport]);
 
@@ -184,8 +184,8 @@ export function CanvasStage({ onAsk }: Props) {
 
   /**
    * Graph-space box of one node: prefers React Flow's cached measured size,
-   * and — when that cache has not landed yet (observed live: missing for
-   * minutes on a rendered card, which silently killed auto-focus) — falls
+   * and - when that cache has not landed yet (observed live: missing for
+   * minutes on a rendered card, which silently killed auto-focus) - falls
    * back to the element's own DOM bounding rect: the real measured box.
    */
   const nodeBox = useCallback(
@@ -203,7 +203,7 @@ export function CanvasStage({ onAsk }: Props) {
     [flowNodes, flowStore],
   );
 
-  /** Measured box of `nodeId` — the "answer group" (policy in lib/viewport.ts), keeping the question in view. */
+  /** Measured box of `nodeId` - the "answer group" (policy in lib/viewport.ts), keeping the question in view. */
   const buildFocusBox = useCallback(
     (nodeId: string): Box | null => {
       const box = nodeBox(nodeId);
@@ -220,7 +220,7 @@ export function CanvasStage({ onAsk }: Props) {
     if (!focusRequest) return;
     if (focusRequest.seq <= userOverrideSeqRef.current) return; // user took control of the view
     // Settle gate: focus as soon as the ANSWER is done (stage2 → status complete,
-    // or a failure). Deliberately NOT "stream fully closed" — the SSE stream
+    // or a failure). Deliberately NOT "stream fully closed" - the SSE stream
     // stays open for post-answer enhancements (gaps/sections/visual), which can
     // take minutes on local models; waiting for that left the viewport parked on
     // the old position long after the answer was on screen. A visual rendering
@@ -228,11 +228,11 @@ export function CanvasStage({ onAsk }: Props) {
     // (still cancelled if the user has taken control).
     const focusNode = useCanvasStore.getState().nodes[focusRequest.nodeId];
     const settled = !!focusNode && (focusNode.status === "complete" || focusNode.status === "failed");
-    if (!settled) return; // answer still in flight — re-runs as each render/measurement lands
+    if (!settled) return; // answer still in flight - re-runs as each render/measurement lands
     const box = buildFocusBox(focusRequest.nodeId);
     if (!box) {
       // Culling (roadmap E): the target sits off-screen, so React Flow has not
-      // rendered it — no measured box exists yet. Its graph position IS known
+      // rendered it - no measured box exists yet. Its graph position IS known
       // from the entity store: center there (default-size guess) so the node
       // enters the viewport and renders; the measurement landing then re-runs
       // this effect and the precise answer-group fit happens via the normal
@@ -241,7 +241,7 @@ export function CanvasStage({ onAsk }: Props) {
       const pane0 = paneRef.current;
       if (!ent || !pane0 || pane0.clientWidth === 0) return;
       const guess: Box = { x: ent.position.x, y: ent.position.y, width: ent.width ?? DEFAULT_CARD.width, height: DEFAULT_CARD.height };
-      const vp = computeFocusViewport(guess, { width: pane0.clientWidth, height: pane0.clientHeight });
+      const vp = computeFocusViewport(guess, usablePane(pane0));
       const c = boxCenter(guess);
       setCenter(c.x, c.y, { zoom: vp.zoom, duration: FOCUS_ANIM_MS });
       return;
@@ -261,7 +261,7 @@ export function CanvasStage({ onAsk }: Props) {
       if (!fresh) return;
       lastFocusedBoxRef.current = fresh;
       const c = boxCenter(fresh);
-      const vp = computeFocusViewport(fresh, { width: pane.clientWidth, height: pane.clientHeight });
+      const vp = computeFocusViewport(fresh, usablePane(pane));
       // Save the final viewport now (setCenter animates toward it), so navigating
       // away and back restores this focused position.
       if (st.canvasId) st.setCanvasViewport(st.canvasId, vp);
@@ -338,13 +338,13 @@ export function CanvasStage({ onAsk }: Props) {
   );
 
   // Selection (roadmap E): React Flow v12 reports it as `select` node changes,
-  // and in CONTROLLED mode the prop is the source of truth — a select change
+  // and in CONTROLLED mode the prop is the source of truth - a select change
   // that isn't applied to the nodes array never surfaces (no .selected class,
   // no selected prop, no LOD exception). We track selected ids locally and carry
   // them onto the controlled node objects below.
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
-    setSelectedIds(new Set()); // canvas switch — selection never leaks across canvases
+    setSelectedIds(new Set()); // canvas switch - selection never leaks across canvases
   }, [canvasId]);
 
   // ----- nodes/edges derived from the entity store -----
@@ -360,13 +360,13 @@ export function CanvasStage({ onAsk }: Props) {
           type: "card",
           position: n.position,
           // Controlled mode: selection lives in our selectedIds (applied from
-          // `select` node changes) — carry it onto the node so React Flow sets
+          // `select` node changes) - carry it onto the node so React Flow sets
           // the .selected class AND our NodeCard LOD sees it (selected = full).
           selected: selectedIds.has(n.id),
           // Carry the flow's measured dimensions onto our node props. In v12
           // controlled mode every prop change re-adopts the nodes and WIPES
           // their measurements (and `useNodes()` never re-renders on
-          // measure-only changes) — without this, `buildFocusBox` below can
+          // measure-only changes) - without this, `buildFocusBox` below can
           // never see sizes and auto-focus is silently dead. Re-adopting with
           // `measured` present preserves both the sizes and the handle bounds.
           ...(m?.width && m?.height ? { measured: { width: m.width, height: m.height } } : {}),
@@ -383,7 +383,7 @@ export function CanvasStage({ onAsk }: Props) {
         };
       });
     // debouncedDims re-runs this memo (and re-adopts the flow) when any node is
-    // (re)measured — BATCHED: at most one re-adopt per 80ms of quiescence, so
+    // (re)measured - BATCHED: at most one re-adopt per 80ms of quiescence, so
     // measurement bursts during LOD flips / culling remounts can no longer
     // interrupt viewport animations.
   }, [flowStore, store.order, store.nodes, store.streamingIds, debouncedDims, selectedIds, onAsk, handlePlus, handleToggleCollapse, handleDelete, handleSave, handleRegenerate]);
@@ -404,7 +404,7 @@ export function CanvasStage({ onAsk }: Props) {
         });
       }
     }
-    // concept links (spec §6) — soft dotted lines between related ideas
+    // concept links (spec §6) - soft dotted lines between related ideas
     for (const l of store.links) {
       if (store.nodes[l.source] && store.nodes[l.target]) {
         list.push({
@@ -415,7 +415,7 @@ export function CanvasStage({ onAsk }: Props) {
           targetHandle: "t",
           label: l.label || undefined,
           className: "concept-link",
-          style: { strokeDasharray: "2 4", strokeWidth: 1.2, stroke: "rgb(139 124 246 / 0.55)" },
+          style: { strokeDasharray: "2 4", strokeWidth: 1.2, stroke: "rgb(var(--c-amber-400) / 0.55)" },
           zIndex: 0,
         });
       }
@@ -440,6 +440,15 @@ export function CanvasStage({ onAsk }: Props) {
     },
     [store],
   );
+
+  // Pane size minus the floating composer, so the initial fit never parks a
+  // card footer underneath it. Measured from the live bar so it adapts to the
+  // mobile two-row layout.
+  const usablePane = (el: HTMLElement) => {
+    const bar = document.querySelector("[data-canvas-composer]") as HTMLElement | null;
+    const reserve = bar ? bar.getBoundingClientRect().height + 28 : 160;
+    return { width: el.clientWidth, height: Math.max(240, el.clientHeight - reserve) };
+  };
 
   const onNodeDragStop = useCallback(
     (_e: unknown, node: CardNode) => {
@@ -480,23 +489,23 @@ export function CanvasStage({ onAsk }: Props) {
         {/* Instant (duration 0): with culling + LOD, an animated zoom crosses the
             level-of-detail threshold mid-flight and the re-measurement re-adopt
             that follows would interrupt it. Instant steps complete in one frame. */}
-        <button className="btn-ghost" title="Zoom in" onClick={() => zoomIn({ duration: 0 })}>
+        <button className="btn-ghost" title="Zoom in" aria-label="Zoom in" onClick={() => zoomIn({ duration: 0 })}>
           <ZoomInIcon />
         </button>
-        <button className="btn-ghost" title="Zoom out" onClick={() => zoomOut({ duration: 0 })}>
+        <button className="btn-ghost" title="Zoom out" aria-label="Zoom out" onClick={() => zoomOut({ duration: 0 })}>
           <ZoomOutIcon />
         </button>
-        <button className="btn-ghost" title="Fullscreen" onClick={toggleFullscreen}>
+        <button className="btn-ghost" title="Fullscreen" aria-label="Toggle fullscreen" onClick={toggleFullscreen}>
           <MaximizeIcon />
         </button>
       </div>
 
       {/* undo/redo top-right (PRD FR1) */}
       <div className="absolute top-4 right-4 flex gap-1 bg-ink-850 border border-ink-700 rounded-lg p-1">
-        <button className="btn-ghost" title="Undo" onClick={store.undo} disabled={!store.past.length}>
+        <button className="btn-ghost" title="Undo" aria-label="Undo" onClick={store.undo} disabled={!store.past.length}>
           <UndoIcon />
         </button>
-        <button className="btn-ghost" title="Redo" onClick={store.redo} disabled={!store.future.length}>
+        <button className="btn-ghost" title="Redo" aria-label="Redo" onClick={store.redo} disabled={!store.future.length}>
           <RedoIcon />
         </button>
       </div>
@@ -505,8 +514,8 @@ export function CanvasStage({ onAsk }: Props) {
       {store.order.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center max-w-md px-6">
-            <h2 className="text-lg font-medium text-fog-100">Canvas — A visual way to understand things in parallel</h2>
-            <p className="text-fog-400 text-sm mt-2">
+            <h2 className="text-lg font-medium text-ink-100">Canvas - A visual way to understand things in parallel</h2>
+            <p className="text-ink-500 text-sm mt-2">
               Ask a question below to start your first thread. Branch from any answer with highlighted terms, follow-ups, or the
               + buttons.
             </p>

@@ -14,6 +14,22 @@ import { EvidenceBoard } from "../components/thinking/EvidenceBoard";
 import { KnowledgeGraphPanel } from "../components/thinking/KnowledgeGraphPanel";
 import { SourcesPanel } from "../components/thinking/SourcesPanel";
 import { ArtifactsPanel } from "../components/thinking/ArtifactsPanel";
+import { MediaPanel } from "../components/media/MediaPanel";
+import { CoursePanel } from "../components/courses/CoursePanel";
+import { PodcastPanel } from "../components/media/PodcastPanel";
+import {
+  BookIcon,
+  PlayIcon,
+  SpeakerIcon,
+  SourceIcon,
+  PracticeIcon,
+  GridIcon,
+  ListIcon,
+  NoteIcon,
+  RouteIcon,
+  MoreIcon,
+  RefreshIcon,
+} from "../components/ui/Icons";
 import { ExamSheet } from "../components/practice/ExamSheet";
 import { PracticeSheet } from "../components/practice/PracticeSheet";
 import { useHashRoute } from "../hooks/useHashRoute";
@@ -37,6 +53,9 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
   const [boardOpen, setBoardOpen] = useState(false);
   const [graphOpen, setGraphOpen] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [coursesOpen, setCoursesOpen] = useState(false);
+  const [podcastOpen, setPodcastOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [artifactsOpen, setArtifactsOpen] = useState(false);
@@ -119,7 +138,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
     [onAsk],
   );
 
-  /** Concept-chip actions — every one creates or targets a REAL canvas node. */
+  /** Concept-chip actions - every one creates or targets a REAL canvas node. */
   const conceptActions = useMemo(
     () => ({
       explain: (concept: string, materialId: string, materialTitle: string) => {
@@ -139,7 +158,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
         }
         // No node about this concept yet: explain it first, practice unlocks on completion.
         setPendingPractice(concept);
-        showToast(`Explaining “${concept}” — practice unlocks when the answer lands`);
+        showToast(`Explaining “${concept}” - practice unlocks when the answer lands`);
         askConcept(conceptExplainQuestion(concept, materialTitle), materialId);
       },
     }),
@@ -162,71 +181,71 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
         <ReactFlowProvider>
           <CanvasStage onAsk={onAsk} />
           <GlobalPromptBar onAsk={onAsk} disabled={askBusy} />
-          {/* contextual header: real canvas title (editable) + Personalize (spec §3–4) */}
+          {/* contextual header: real canvas title (editable) + Personalize (spec §3-4) */}
           <CanvasHeader onOpenPersonalize={() => setProfileOpen(true)} personalizeOpen={profileOpen} />
-          {/* canvas-level learning controls (mobile-safe offsets from the menu button) */}
-          <div className="absolute top-14 left-3 lg:top-16 lg:left-4 z-10 flex items-center gap-1.5 max-w-[calc(100%-1.5rem)] flex-nowrap overflow-x-auto lg:flex-wrap lg:overflow-visible">
+          {/* Canvas-level learning controls — four primary, no More dropdown */}
+          <div className="absolute left-4 top-4 z-10 lg:left-6 lg:top-6 flex flex-wrap items-center gap-2">
             <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
+              className="canvas-tool-btn"
               onClick={onSummarize}
               disabled={askBusy}
               title="Generate a session-review node from every completed node on this canvas"
             >
-              ✦ Summarize
+              <RefreshIcon className="h-3.5 w-3.5" aria-hidden="true" /> Summarize
             </button>
             <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
-              onClick={() => setMapOpen(true)}
-              title="Map this question space — facets worth examining, each exploreable"
-            >
-              ⌘ Map
-            </button>
-            <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
-              onClick={() => setBoardOpen(true)}
-              title="Evidence board — collect claims, sources, and counterarguments"
-            >
-              ⊞ Evidence
-            </button>
-            <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
+              className="canvas-tool-btn"
               onClick={() => setSourcesOpen(true)}
-              title="Source Explorer — your sources and the provenance of every answer"
+              title="Source Explorer: your sources and the provenance of every answer"
             >
-              ◎ Sources
+              <SourceIcon className="h-3.5 w-3.5" aria-hidden="true" /> Sources
             </button>
             <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
-              onClick={() => setArtifactsOpen(true)}
-              title="Study guides, research briefs, timelines, and flashcard decks from this canvas"
+              className="canvas-tool-btn"
+              onClick={() => setCoursesOpen(true)}
+              title="Courses: draft a plan from this workspace and read its lessons"
             >
-              📄 Artifacts
+              <BookIcon className="h-3.5 w-3.5" aria-hidden="true" /> Courses
             </button>
             <button
-              className={`btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400 ${recapSpeaking ? "!text-spark-400" : ""}`}
-              onClick={() => void playRecap()}
-              disabled={recapBusy}
-              title="Listen to a short spoken recap of what you learned here"
-            >
-              {recapBusy ? "✳ Recapping…" : recapSpeaking ? "⏸ Recap" : "🎧 Recap"}
-            </button>
-            <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
-              onClick={() => navigate({ page: "graph" })}
-              title="Your knowledge graph — concepts you've explored, connected"
-            >
-              ◇ Graph
-            </button>
-            <button
-              className="btn-ghost bg-ink-850 border border-ink-700 rounded-lg text-xs text-fog-300 px-3 py-1.5 hover:text-spark-400"
+              className="canvas-tool-btn"
               onClick={() => setExamOpen(true)}
-              title="Test me — an exam from what you've explored"
+              title="Test me: an exam from what you have explored"
             >
-              ✓ Test me
+              <PracticeIcon className="h-3.5 w-3.5" aria-hidden="true" /> Test me
+            </button>
+            <button
+              className="canvas-tool-btn"
+              onClick={() => setMapOpen(true)}
+              title="Thinking map: facets worth examining"
+            >
+              <GridIcon className="h-3.5 w-3.5" aria-hidden="true" /> Map
+            </button>
+            <button
+              className="canvas-tool-btn"
+              onClick={() => setBoardOpen(true)}
+              title="Evidence board: claims, sources, counterarguments"
+            >
+              <ListIcon className="h-3.5 w-3.5" aria-hidden="true" /> Evidence
+            </button>
+            <button
+              className="canvas-tool-btn"
+              onClick={() => setArtifactsOpen(true)}
+              title="Study artifacts: guides, briefs, flashcard decks"
+            >
+              <NoteIcon className="h-3.5 w-3.5" aria-hidden="true" /> Artifacts
+            </button>
+            <button
+              className="canvas-tool-btn"
+              onClick={() => void playRecap()}
+              disabled={!speech.supported || !audio.voiceResponses}
+              title={recapBusy ? "Recapping…" : recapSpeaking ? "Stop recap" : "Spoken recap: hear what you learned"}
+            >
+              <SpeakerIcon className="h-3.5 w-3.5" aria-hidden="true" /> {recapBusy ? "Recapping…" : recapSpeaking ? "Stop" : "Recap"}
             </button>
           </div>
           {toast && (
-            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-40 popover-surface px-4 py-2 text-sm text-fog-100" role="status">
+            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-40 popover-surface px-4 py-2 text-sm text-ink-100" role="status">
               {toast}
             </div>
           )}
@@ -259,6 +278,59 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
       )}
       <ArtifactsPanel open={artifactsOpen} onClose={() => setArtifactsOpen(false)} canvasId={canvasId} canvasTitle={canvasTitle} />
       <KnowledgeGraphPanel open={graphOpen} onClose={() => setGraphOpen(false)} />
+      <CoursePanel
+        open={coursesOpen}
+        onClose={() => setCoursesOpen(false)}
+        canvasId={canvasId}
+        onAsk={(payload) => {
+          onAsk({
+            parent_id: payload.parent_id,
+            branch_origin: "followup_box",
+            question: payload.question,
+            position: { x: 0, y: 0 },
+            model_speed: "fast",
+            web_search: false,
+            context_text: payload.context_text,
+          });
+          showToast("Asked on the canvas - your answer appears there");
+        }}
+      />
+      <PodcastPanel
+        open={podcastOpen}
+        onClose={() => setPodcastOpen(false)}
+        canvasId={canvasId}
+        onAsk={(payload) => {
+          onAsk({
+            parent_id: payload.parent_id,
+            branch_origin: "followup_box",
+            question: payload.question,
+            position: { x: 0, y: 0 },
+            model_speed: "fast",
+            web_search: false,
+            context_text: payload.context_text,
+          });
+          showToast("Asked on the canvas - your answer appears there");
+        }}
+      />
+      <MediaPanel
+        open={mediaOpen}
+        onClose={() => setMediaOpen(false)}
+        canvasId={canvasId}
+        onAsk={(payload) => {
+          // In-video questioning: the question becomes a real node in THIS
+          // workspace, grounded in the passage the scene was built from.
+          onAsk({
+            parent_id: payload.parent_id,
+            branch_origin: "followup_box",
+            question: payload.question,
+            position: { x: 0, y: 0 },
+            model_speed: "fast",
+            web_search: false,
+            context_text: payload.context_text,
+          });
+          showToast("Asked on the canvas - your answer appears there");
+        }}
+      />
       {examOpen && <ExamSheet onClose={() => setExamOpen(false)} />}
       <ProfilePopover open={profileOpen} onClose={() => setProfileOpen(false)} />
     </CanvasProvider>
@@ -275,7 +347,7 @@ export function linkEdges(links: { id: string; source: string; target: string; l
     targetHandle: "t",
     label: l.label || undefined,
     className: "concept-link",
-    style: { strokeDasharray: "2 4", strokeWidth: 1.2, stroke: "rgb(var(--c-spark-400) / 0.6)" },
+    style: { strokeDasharray: "2 4", strokeWidth: 1.2, stroke: "rgb(var(--c-amber-400) / 0.6)" },
     zIndex: 0,
   }));
 }
