@@ -20,6 +20,9 @@ import {
   NoteIcon,
   SunIcon,
   MoonIcon,
+  FlameIcon,
+  TargetIcon,
+  CalendarIcon,
 } from "../ui/Icons";
 
 type NavPage = "home" | "canvases" | "review" | "library" | "graph" | "explore" | "settings";
@@ -163,11 +166,11 @@ export function Sidebar({
                     aria-current={active ? "page" : undefined}
                     title={label}
                   >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-amber-400" : "text-ink-500"}`} aria-hidden="true" />
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-spark-400" : "text-ink-500"}`} aria-hidden="true" />
                     <span className="flex-1 text-left">{label}</span>
                     {due > 0 && (
                       <span
-                        className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.625rem] font-medium tabular-nums text-amber-400"
+                        className="rounded-full bg-spark-500/15 px-2 py-0.5 text-[0.625rem] font-medium tabular-nums text-spark-400"
                         aria-label={`${due} cards due for review`}
                       >
                         {due}
@@ -190,7 +193,7 @@ export function Sidebar({
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="Search all canvases…"
             aria-label="Search all canvases"
-            className="w-full rounded-lg bg-ink-900 border border-ink-700 pl-9 pr-8 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none focus:border-amber-400 transition-ui"
+            className="w-full rounded-lg bg-ink-900 border border-ink-700 pl-9 pr-8 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none focus:border-spark-400 transition-ui"
           />
           {searchQ && (
             <button
@@ -240,7 +243,7 @@ export function Sidebar({
                   onMobileClose?.();
                 }}
               >
-                <span className="block text-xs tracking-wide text-amber-400/80">{hit.canvas_title}</span>
+                <span className="block text-xs tracking-wide text-spark-400/80">{hit.canvas_title}</span>
                 <span className="block text-sm text-ink-100 truncate mt-0.5">{hit.title || hit.question}</span>
                 <span className="block text-xs text-ink-500 mt-0.5 line-clamp-2">{hit.snippet}</span>
                 <span className="block text-xs text-ink-600 mt-0.5">
@@ -310,16 +313,56 @@ export function Sidebar({
       <div className="p-3 pt-0">
         {(stats.data?.due_count ?? 0) > 0 ? (
           <button
-            className="w-full text-left rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 transition-ui hover:bg-amber-500/10"
+            className="w-full text-left rounded-lg border border-spark-500/30 bg-spark-500/5 px-3 py-2.5 transition-ui hover:bg-spark-500/10"
             onClick={() => nav("review")}
             title="Open spaced review"
           >
             <p className="text-sm font-medium leading-snug text-ink-100">
               {stats.data!.due_count} idea{stats.data!.due_count === 1 ? "" : "s"} ready for review
             </p>
-            <p className="mt-0.5 text-xs text-amber-400">Review now</p>
+            <p className="mt-0.5 text-xs text-spark-400">Review now</p>
           </button>
         ) : null}
+      </div>
+
+      {/* Streak & Habit Tracker */}
+      <div className="border-t border-ink-700 px-3 py-3">
+        <div className="flex items-center gap-3 px-2.5 py-2 rounded-lg bg-ink-900">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15">
+            <FlameIcon className="w-4 h-4 text-amber-400" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-ink-100 truncate">Learning streak</p>
+            <p className="text-xs text-ink-400">{stats.data?.streak_count ?? 0} day{stats.data?.streak_count === 1 ? "" : "s"}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-ink-800 border border-ink-700">
+              <TargetIcon className="w-4 h-4 text-ink-400" aria-hidden="true" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-ink-100 truncate">Daily goal</p>
+              <p className="text-xs text-ink-400">Complete 1 node</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-2 flex gap-2">
+          <button
+            className="btn-ghost flex-1 flex items-center justify-center gap-1.5 text-xs"
+            onClick={() => nav("review")}
+            title="Open spaced review"
+          >
+            <CalendarIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Calendar</span>
+          </button>
+          <button
+            className="btn-ghost flex-1 flex items-center justify-center gap-1.5 text-xs"
+            onClick={() => nav("review")}
+            title="Open review"
+          >
+            <TargetIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Review</span>
+          </button>
+        </div>
       </div>
 
       {/* Settings */}
@@ -360,13 +403,13 @@ export function Sidebar({
                   onClick={() => setIcon(id)}
                   className={`relative flex items-center justify-center rounded-lg p-2.5 transition-ui ${
                     selected
-                      ? "bg-ink-900 text-amber-400 border border-amber-500/40"
+                      ? "bg-ink-900 text-spark-400 border border-spark-500/40"
                       : "text-ink-400 hover:bg-ink-800 hover:text-ink-200 border border-transparent"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                   {selected && (
-                    <span className="absolute -top-1 -right-1 bg-amber-500 text-ink-950 rounded-full p-0.5">
+                    <span className="absolute -top-1 -right-1 bg-spark-500 text-ink-950 rounded-full p-0.5">
                       <CheckIcon className="w-2.5 h-2.5" />
                     </span>
                   )}

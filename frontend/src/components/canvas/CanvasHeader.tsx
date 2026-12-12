@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { useCanvasStore } from "../../stores/canvasStore";
 import { PaletteIcon, ChevronRightIcon } from "../ui/Icons";
+import { MicroLessonButton } from "../learning/MicroLesson";
 
 interface Props {
   onOpenPersonalize: () => void;
@@ -66,7 +67,7 @@ export function CanvasHeader({ onOpenPersonalize, personalizeOpen }: Props) {
         {editing ? (
           <input
             ref={inputRef}
-            className="w-40 border-b border-amber-500 bg-transparent text-base font-medium text-ink-100 focus:outline-none sm:w-64"
+            className="w-40 border-b border-spark-500 bg-transparent text-base font-medium text-ink-100 focus:outline-none sm:w-64"
             value={value}
             aria-label="Canvas title"
             onChange={(e) => setValue(e.target.value)}
@@ -78,7 +79,7 @@ export function CanvasHeader({ onOpenPersonalize, personalizeOpen }: Props) {
           />
         ) : (
           <button
-            className="flex min-w-0 items-center gap-1.5 text-base font-medium text-ink-100 transition-ui hover:text-amber-400"
+            className="flex min-w-0 items-center gap-1.5 text-base font-medium text-ink-100 transition-ui hover:text-spark-400"
             onClick={startEdit}
             title="Rename canvas"
             aria-label={`Rename canvas ${displayTitle}`}
@@ -91,7 +92,7 @@ export function CanvasHeader({ onOpenPersonalize, personalizeOpen }: Props) {
       {/* Personalize entry - opens the drawer */}
       <button
         className={`btn-ghost flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-900/95 px-3 py-2 text-sm ${
-          personalizeOpen ? "text-amber-400" : "text-ink-400 hover:text-ink-200"
+          personalizeOpen ? "text-spark-400" : "text-ink-400 hover:text-ink-200"
         }`}
         onClick={onOpenPersonalize}
         title="Personalize how Ponder teaches you"
@@ -104,6 +105,7 @@ export function CanvasHeader({ onOpenPersonalize, personalizeOpen }: Props) {
       </button>
 
       {rename.isPending && <span className="text-xs text-ink-500">Renaming…</span>}
+      <MicroLessonButton canvasId={canvasId} />
     </div>
   );
 }

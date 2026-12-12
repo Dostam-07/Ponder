@@ -334,7 +334,7 @@ export const OrbitIcon = (p: IconProps) => (
 );
 
 /**
- * Ponder brand mark — six connected nodes with S-curve arms,
+ * Ponder brand mark - six connected nodes with S-curve arms,
  * matching the app icon (purple gradient connected-network shape).
  * Rendered as a fill icon using current colour so it inherits theme tints.
  */
@@ -553,5 +553,12 @@ export const CopyIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="9" y="9" width="12" height="12" rx="2" />
     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </Svg>
+);
+
+export const CalendarIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
   </Svg>
 );
