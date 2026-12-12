@@ -1,6 +1,6 @@
 /**
  * Pure text-cleaning for speech synthesis (roadmap 5). The browser TTS engine reads
- * characters, not Markdown — so we strip wikilinks/bold/code/headings down to plain
+ * characters, not Markdown - so we strip wikilinks/bold/code/headings down to plain
  * words before speaking. Kept as a pure function so it's unit-testable without audio.
  */
 export function sanitizeForSpeech(text: string, maxChars = 4500): string {

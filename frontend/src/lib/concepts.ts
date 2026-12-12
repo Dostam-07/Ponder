@@ -2,7 +2,7 @@ import type { NodeEntity } from "@canvas-learn/shared";
 
 /**
  * Concept-chip helpers (roadmap item 3): a material's extracted concepts become
- * interactive chips whose actions target REAL canvas nodes — never invented ones.
+ * interactive chips whose actions target REAL canvas nodes - never invented ones.
  */
 
 /**
@@ -24,12 +24,12 @@ export function findConceptNode(nodes: Iterable<NodeEntity>, concept: string): N
   return matches[0] ?? null;
 }
 
-/** The question used for the "Explain" chip action — grounded in the source material. */
+/** The question used for the "Explain" chip action - grounded in the source material. */
 export function conceptExplainQuestion(concept: string, materialTitle: string): string {
   return `Explain "${concept}" as it appears in "${materialTitle}"`;
 }
 
-/** The question used for the "Visualize" chip action — the pipeline attaches a visual to the answer node. */
+/** The question used for the "Visualize" chip action - the pipeline attaches a visual to the answer node. */
 export function conceptVisualizeQuestion(concept: string, materialTitle: string): string {
-  return `Create a clear visual — a diagram or chart — explaining "${concept}" from "${materialTitle}"`;
+  return `Create a clear visual - a diagram or chart - explaining "${concept}" from "${materialTitle}"`;
 }

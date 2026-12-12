@@ -193,7 +193,7 @@ describe("artifact routes", () => {
     // the deck's cards land in the public review queue (verified via counts below)
     const imp1 = await (await fetch(`${base}/api/artifacts/${a.id}/import-cards`, { method: "POST" })).json() as { added: number; total: number };
     expect(imp1).toEqual({ added: 2, total: 2 });
-    const queue = (await (await fetch(`${base}/api/cards`)).json()) as { concept: string; source: string }[];
+    const queue = (await (await fetch(`${base}/api/cards?canvas_id=${canvas.id}`)).json()) as { concept: string; source: string }[];
     expect(queue.filter((c) => c.source === "Transistor Deck").map((c) => c.concept).sort()).toEqual(["1928 patent", "Transistor"]);
     const imp2 = await (await fetch(`${base}/api/artifacts/${a.id}/import-cards`, { method: "POST" })).json() as { added: number; total: number };
     expect(imp2).toEqual({ added: 0, total: 2 }); // re-import adds nothing

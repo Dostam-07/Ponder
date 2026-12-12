@@ -20,7 +20,7 @@ export function WorkspaceSelect({ canvases, value, onChange, label, className = 
       <span className="sr-only">{label}</span>
       <span aria-hidden="true">Workspace</span>
       <select
-        className="bg-ink-850 border border-ink-700 rounded-lg text-ink-100 text-xs px-2.5 py-1.5 max-w-[15rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+        className="bg-ink-850 border border-ink-700 rounded-lg text-ink-100 text-xs px-2.5 py-1.5 max-w-[15rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark-500/60"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}

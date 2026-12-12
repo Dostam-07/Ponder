@@ -6,6 +6,7 @@ import { useCanvasStore } from "../stores/canvasStore";
 import { childPosition, rootPosition } from "../lib/layout";
 import { resolveAskTarget, pendingAskFor, type PendingAsk } from "../lib/askRouting";
 import { useHashRoute } from "../hooks/useHashRoute";
+import { usePreflight } from "../hooks/usePreflight";
 import { useTextSelection } from "../hooks/useTextSelection";
 import { Sidebar } from "../components/sidebar/Sidebar";
 import { CanvasPage } from "./CanvasPage";
@@ -14,6 +15,7 @@ import { ReviewPage } from "./ReviewPage";
 import { LibraryPage } from "./LibraryPage";
 import { SettingsPage } from "./SettingsPage";
 import { GraphPage } from "./GraphPage";
+import { ProgressPage } from "./ProgressPage";
 import { ExplorePage } from "./ExplorePage";
 import { HomePage } from "./HomePage";
 import { AskPonder, type SelectionAnchor, type AskOptions } from "../components/ask/AskPonder";
@@ -32,13 +34,15 @@ export function AppShell() {
   /** Monotonic ask counter: late events/finish of an older stream must not unlock a newer ask. */
   const askSeqRef = useRef(0);
   const [askBusy, setAskBusy] = useState(false);
+  const preflight = usePreflight();
+  const [preflightDismissed, setPreflightDismissed] = useState(false);
   /**
    * Question typed on Home, keyed to the canvas created for it. Consumed only when
-   * that exact canvas loads — never by another canvas the user opens in the meantime.
+   * that exact canvas loads - never by another canvas the user opens in the meantime.
    */
   const pendingAskRef = useRef<PendingAsk | null>(null);
   /**
-   * Node to focus after a canvas loads, keyed to the canvas it belongs to —
+   * Node to focus after a canvas loads, keyed to the canvas it belongs to -
    * set by global search (and any future "jump to node" entry point). Consumed
    * exactly once, by the graph-load effect for that exact canvas (never leaks
    * into a different canvas the user opens in the meantime).
@@ -110,10 +114,10 @@ export function AppShell() {
           onEvent: (e) => {
             store.applyAskEvent(e);
             if (e.type === "done") refreshStats();
-            // Conversation just got its real title — refresh the sidebar list.
+            // Conversation just got its real title - refresh the sidebar list.
             if (e.type === "canvas_titled") qc.invalidateQueries({ queryKey: ["canvases"] });
             // The turn is settled as soon as the answer completes (stage2) or
-            // fails (error) — unlock the composer then, without waiting for the
+            // fails (error) - unlock the composer then, without waiting for the
             // post-answer enhancement stream (sections/gaps/visual) to finish.
             // Late events from this stream keep applying to their own node.
             if (isCurrent() && (e.type === "stage2" || e.type === "done" || e.type === "error")) {
@@ -124,7 +128,7 @@ export function AppShell() {
           onError: (err) => showToast(err.message),
         });
       } finally {
-        // Only the newest ask may clear the lock — an older stream ending late
+        // Only the newest ask may clear the lock - an older stream ending late
         // (its enhancement calls still running) must not unlock a newer one.
         if (isCurrent()) {
           askingRef.current = false;
@@ -140,7 +144,7 @@ export function AppShell() {
   onAskRef.current = onAsk;
 
   // Load graph when the canvas route changes; then stream the Home question onto
-  // this canvas — and only this canvas — because it is the one created for it.
+  // this canvas - and only this canvas - because it is the one created for it.
   useEffect(() => {
     if (route.page === "canvas") {
       api
@@ -180,8 +184,8 @@ export function AppShell() {
 
   /**
    * Real ask flow from Home (composer, example prompts, Ask Ponder off-canvas):
-   * ALWAYS creates a brand-new canvas — never reuses an existing one, no matter
-   * which canvas was previously opened — and queues the question so it streams
+   * ALWAYS creates a brand-new canvas - never reuses an existing one, no matter
+   * which canvas was previously opened - and queues the question so it streams
    * onto the new canvas as soon as its (empty) graph loads. On failure the queued
    * question is dropped, never silently re-routed into an existing conversation.
    */
@@ -199,7 +203,7 @@ export function AppShell() {
         })
         .catch(() => {
           pendingAskRef.current = null; // never leave a dangling question behind
-          showToast("Could not create a canvas — is the server running?");
+          showToast("Could not create a canvas - is the server running?");
         })
         .finally(() => {
           creatingRef.current = false;
@@ -224,7 +228,7 @@ export function AppShell() {
   const openCanvas = useCallback((id: string, focusNodeId?: string) => {
     if (!focusNodeId) return navigate({ page: "canvas", canvasId: id });
     if (route.page === "canvas" && route.canvasId === id) {
-      // Already viewing this canvas — the node is in the store; the existing
+      // Already viewing this canvas - the node is in the store; the existing
       // focus mechanism pans/zooms to it immediately.
       store.requestFocus(focusNodeId);
     } else {
@@ -251,9 +255,9 @@ export function AppShell() {
   );
 
   /**
-   * Ask Ponder submit — explicit origin routing:
+   * Ask Ponder submit - explicit origin routing:
    * inside a canvas it continues THAT canvas (branch from the selected node, or a
-   * new root thread on the same canvas — same behavior as the canvas prompt bar);
+   * new root thread on the same canvas - same behavior as the canvas prompt bar);
    * off-canvas it always starts a fresh canvas via askFromHome.
    */
   const onAskPonderSubmit = useCallback(
@@ -294,14 +298,31 @@ export function AppShell() {
     if (route.page === "review") return <ReviewPage />;
     if (route.page === "library") return <LibraryPage />;
     if (route.page === "graph") return <GraphPage />;
+    if (route.page === "progress") return <ProgressPage />;
     if (route.page === "explore") return <ExplorePage />;
     if (route.page === "settings") return <SettingsPage />;
     return <HomePage creating={canvases.isLoading} askBusy={askBusy} onAsk={askFromHome} onOpenSettings={() => navigate({ page: "settings" })} />;
   }, [route, onAsk, askBusy, canvases.isLoading, onSummarize, askFromHome, navigate, reloadGraph, newCanvas]);
 
+  const preflightMessage = !preflight.online
+    ? "You are offline. Cached pages and downloaded audio or video still work; new answers need the local server."
+    : preflight.ollamaReachable === false && !preflight.openrouterKeyed
+      ? "Ollama is not reachable. Start it with `ollama serve`, then pull a model such as `ollama pull gemma3:4b`. Local answers and courses will fail until then."
+      : null;
+
   return (
     <div className="flex h-full">
-      {/* mobile nav trigger — the only chrome on the otherwise minimal pages */}
+      {preflightMessage && !preflightDismissed && (
+        <div className="fixed left-1/2 top-3 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" role="status" aria-live="polite">
+          <div className="popover-surface flex items-start gap-2 px-3 py-2">
+            <p className="flex-1 text-caption text-ink-200">{preflightMessage}</p>
+            <button className="btn-ghost !p-1 text-micro" onClick={() => setPreflightDismissed(true)} aria-label="Dismiss preflight notice" title="Dismiss">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+      {/* mobile nav trigger - the only chrome on the otherwise minimal pages */}
       <button
         className="lg:hidden absolute top-3 left-3 z-30 btn-ghost popover-surface !p-2"
         onClick={() => setMobileNavOpen(true)}
@@ -332,7 +353,7 @@ export function AppShell() {
 
       {toast && (
         <div
-          className="absolute bottom-20 left-1/2 -translate-x-1/2 z-50 bg-ink-700 border border-ink-600 text-fog-100 text-sm rounded-lg px-4 py-2 shadow-xl"
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 z-50 bg-ink-700 border border-ink-600 text-ink-100 text-sm rounded-lg px-4 py-2 shadow-xl"
           role="status"
         >
           {toast}

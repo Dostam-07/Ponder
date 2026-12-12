@@ -17,7 +17,7 @@ interface DrawerProps {
  * clipped, above all page content (z-50), dimmed backdrop, Escape + backdrop + close
  * button, focus moved into the panel on open and restored to the opener on close.
  */
-export function Drawer({ open, onClose, title, hint, children, widthClass = "max-w-[400px]" }: DrawerProps) {
+export function Drawer({ open, onClose, title, hint, children, widthClass = "max-w-[25rem]" }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -45,7 +45,7 @@ export function Drawer({ open, onClose, title, hint, children, widthClass = "max
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      {/* dimmed backdrop — the conversation stays visible underneath */}
+      {/* dimmed backdrop - the conversation stays visible underneath */}
       <div className="absolute inset-0 bg-black/45" onClick={onClose} aria-hidden="true" />
       <aside
         ref={panelRef}
@@ -54,10 +54,10 @@ export function Drawer({ open, onClose, title, hint, children, widthClass = "max
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-ink-700/70">
           <div>
-            <h2 id={titleId} className="text-sm font-medium text-fog-100">
+            <h2 id={titleId} className="text-sm font-medium text-ink-100">
               {title}
             </h2>
-            {hint && <p className="text-xs text-fog-400 mt-0.5">{hint}</p>}
+            {hint && <p className="text-xs text-ink-400 mt-0.5">{hint}</p>}
           </div>
           <button className="btn-ghost shrink-0" title="Close" aria-label="Close" onClick={onClose}>
             <CloseIcon />

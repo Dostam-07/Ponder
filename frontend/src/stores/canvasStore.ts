@@ -8,7 +8,7 @@ export interface CanvasLink {
   label: string;
 }
 
-/** React Flow viewport transform ({x, y, zoom}) — kept in its own shape so the store doesn't import the canvas lib. */
+/** React Flow viewport transform ({x, y, zoom}) - kept in its own shape so the store doesn't import the canvas lib. */
 export interface CanvasViewport {
   x: number;
   y: number;
@@ -18,7 +18,7 @@ export interface CanvasViewport {
 /** A question just created this node; the canvas should pan/zoom to its answer. */
 export interface FocusRequest {
   nodeId: string;
-  /** Monotonic — lets the stage ignore stale requests (consecutive questions). */
+  /** Monotonic - lets the stage ignore stale requests (consecutive questions). */
   seq: number;
 }
 
@@ -62,7 +62,7 @@ interface CanvasActions {
   /**
    * Pan/zoom to an EXISTING node (e.g. the Source Explorer opening an answer).
    * The stage's auto-focus effect resolves it: the node is already settled, so
-   * it frames on the next stable layout — same path as a fresh answer.
+   * it frames on the next stable layout - same path as a fresh answer.
    */
   requestFocus: (nodeId: string) => void;
   moveNode: (id: string, position: { x: number; y: number }, recordHistory?: boolean) => void;
@@ -226,14 +226,14 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
           const streaming = new Set(st.streamingIds);
           streaming.delete(e.node_id);
           // The done event carries the FINAL node (provenance/gaps/sections land
-          // after stage 2) — upsert it so the card renders without a refetch.
+          // after stage 2) - upsert it so the card renders without a refetch.
           const nodes = e.node ? { ...st.nodes, [e.node_id]: e.node } : st.nodes;
           return { streamingIds: streaming, nodes };
         });
         break;
       }
       case "canvas_titled":
-        // Server derived the conversation title from the first real Q&A —
+        // Server derived the conversation title from the first real Q&A -
         // update the header live when this is the canvas we're viewing.
         if (e.canvas_id === s.canvasId) set({ canvasTitle: e.title });
         break;
@@ -299,7 +299,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     set((s) => ({
       nodes: nextNodes,
       order: order.filter((k) => !doomed.has(k)),
-      // A pending focus on a deleted node can never resolve — drop it.
+      // A pending focus on a deleted node can never resolve - drop it.
       focusRequest: s.focusRequest && doomed.has(s.focusRequest.nodeId) ? null : s.focusRequest,
     }));
     return [...doomed];

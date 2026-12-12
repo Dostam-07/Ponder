@@ -4,7 +4,7 @@ import { CloseIcon } from "./Icons";
 interface PopoverProps {
   /** The control that opens the popover (button). Receives aria wiring automatically. */
   trigger: (props: { onClick: () => void; ref: React.RefObject<HTMLButtonElement>; "aria-expanded": boolean; "aria-haspopup": "dialog" }) => ReactNode;
-  /** Heading shown at the top of the popover — makes the open state self-explanatory. */
+  /** Heading shown at the top of the popover - makes the open state self-explanatory. */
   title: string;
   /** Optional one-line hint under the title. */
   hint?: string;
@@ -19,7 +19,7 @@ interface PopoverProps {
 /**
  * Minimal accessible popover: labelled dialog, Escape to close, click-outside to close,
  * explicit close button, focus moved into the panel on open and restored on close.
- * Kept dependency-free on purpose — this is the only popover in the app.
+ * Kept dependency-free on purpose - this is the only popover in the app.
  */
 export function Popover({ trigger, title, hint, onClose, children, align = "left", placement = "top" }: PopoverProps) {
   const [open, setOpen] = useState(false);
@@ -76,8 +76,8 @@ export function Popover({ trigger, title, hint, onClose, children, align = "left
         >
           <div className="flex items-start justify-between gap-2 mb-1">
             <div>
-              <p id={titleId} className="text-sm font-medium text-fog-100">{title}</p>
-              {hint && <p className="text-xs text-fog-400 mt-0.5">{hint}</p>}
+              <p id={titleId} className="text-sm font-medium text-ink-100">{title}</p>
+              {hint && <p className="text-xs text-ink-400 mt-0.5">{hint}</p>}
             </div>
             <button className="btn-ghost shrink-0" title="Close" aria-label="Close" onClick={() => close(true)}>
               <CloseIcon />

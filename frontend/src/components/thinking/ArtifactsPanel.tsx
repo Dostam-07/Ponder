@@ -66,8 +66,8 @@ function ArtifactDoc({ a }: { a: Artifact }) {
         <ol className="relative border-l border-ink-600 ml-1.5 space-y-2.5">
           {c.entries.map((e, i) => (
             <li key={i} className="ml-3">
-              <span className="absolute -left-[0.3125rem] w-2.5 h-2.5 rounded-full bg-amber-500/70 border border-amber-400" aria-hidden="true" />
-              <span className="text-micro font-medium text-amber-400">{e.when}</span>
+              <span className="absolute -left-[0.3125rem] w-2.5 h-2.5 rounded-full bg-spark-500/70 border border-spark-400" aria-hidden="true" />
+              <span className="text-micro font-medium text-spark-400">{e.when}</span>
               <p className="text-micro text-ink-300 leading-snug">{e.what}</p>
             </li>
           ))}
@@ -145,7 +145,7 @@ export function ArtifactsPanel({ open, onClose, canvasId, canvasTitle }: Props) 
               {(Object.keys(KIND_META) as ArtifactKind[]).map((kind) => (
                 <button
                   key={kind}
-                  className="text-left border border-ink-700 hover:border-amber-500/60 rounded-lg px-3 py-2 transition-colors disabled:opacity-50"
+                  className="text-left border border-ink-700 hover:border-spark-500/60 rounded-lg px-3 py-2 transition-colors disabled:opacity-50"
                   disabled={generate.isPending}
                   onClick={() => generate.mutate(kind)}
                   title={KIND_META[kind].blurb}

@@ -49,7 +49,7 @@ export function VoiceInputButton({ onTranscript, disabled }: Props) {
               </span>
               <span className="text-xs text-ink-200">Listening… {voice.duration}s</span>
               {voice.interim && <span className="text-xs text-ink-400 italic max-w-[180px] truncate">{voice.interim}</span>}
-              <button type="button" className="text-xs text-amber-400 hover:text-amber-300 font-medium" onClick={voice.stop} title="Stop and use the transcript">
+              <button type="button" className="text-xs text-spark-400 hover:text-spark-300 font-medium" onClick={voice.stop} title="Stop and use the transcript">
                 Done
               </button>
               <button type="button" className="text-xs text-ink-400 hover:text-ink-200" onClick={voice.cancel} title="Cancel recording">
@@ -58,7 +58,7 @@ export function VoiceInputButton({ onTranscript, disabled }: Props) {
             </>
           ) : (
             <span className="text-xs text-ink-300 flex items-center gap-1.5">
-              <span className="w-3 h-3 animate-spin inline-block border-2 border-amber-400 border-t-transparent rounded-full" aria-hidden="true" />
+              <span className="w-3 h-3 animate-spin inline-block border-2 border-spark-400 border-t-transparent rounded-full" aria-hidden="true" />
               Transcribing…
             </span>
           )}
@@ -80,7 +80,7 @@ export function VoiceInputButton({ onTranscript, disabled }: Props) {
           ) : (
             <p className="text-ink-300">Voice input failed. Try again.</p>
           )}
-          <button className="text-amber-400 hover:text-amber-300 mt-1" onClick={voice.clearError}>
+          <button className="text-spark-400 hover:text-spark-300 mt-1" onClick={voice.clearError}>
             Dismiss
           </button>
         </div>
@@ -88,7 +88,7 @@ export function VoiceInputButton({ onTranscript, disabled }: Props) {
 
       <button
         type="button"
-        className={`btn-ghost !p-2 ${listening ? "!text-danger-400" : transcribing ? "!text-amber-400" : "text-ink-400"}`}
+        className={`btn-ghost !p-2 ${listening ? "!text-danger-400" : transcribing ? "!text-spark-400" : "text-ink-400"}`}
         title={listening ? "Stop recording" : "Voice input"}
         aria-label={listening ? "Stop voice recording" : "Start voice input"}
         aria-pressed={listening}

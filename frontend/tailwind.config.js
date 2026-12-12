@@ -45,8 +45,10 @@ export default {
           100: "rgb(var(--c-ink-100) / <alpha-value>)",
         },
         spark: {
+          600: "rgb(var(--c-amber-600) / <alpha-value>)",
           500: "rgb(var(--c-amber-500) / <alpha-value>)",
           400: "rgb(var(--c-amber-400) / <alpha-value>)",
+          300: "rgb(var(--c-amber-300) / <alpha-value>)",
         },
         flame: {
           500: "rgb(var(--c-flame-500) / <alpha-value>)",

@@ -1,4 +1,4 @@
-import { and, eq, lte, desc, sql, or, isNull } from "drizzle-orm";
+import { and, eq, lte, desc, sql } from "drizzle-orm";
 import type {
   LearningPath,
   PathSection,
@@ -147,12 +147,12 @@ export class PracticeRepo {
     }).run();
   }
 
-  /** Attempts whose grading flagged a weak concept, most-missed first (spec §9). */
-  weakConcepts(limit = 5): { concept: string; misses: number }[] {
+  /** Attempts in ONE workspace whose grading flagged a weak concept, most-missed first (spec §9). */
+  weakConcepts(canvasId: string, limit = 5): { concept: string; misses: number }[] {
     const rows = this.db
       .select({ graded: practiceAttempts.graded })
       .from(practiceAttempts)
-      .where(and(eq(practiceAttempts.correct, 0)))
+      .where(and(eq(practiceAttempts.canvas_id, canvasId), eq(practiceAttempts.correct, 0)))
       .orderBy(desc(practiceAttempts.created_at))
       .limit(200)
       .all();
@@ -168,14 +168,15 @@ export class PracticeRepo {
       .slice(0, limit);
   }
 
-  stats(): { attempts: number; correct: number } {
-    const r = this.db
+  /** Aggregate accuracy — global for app stats, or scoped to one workspace. */
+  stats(canvasId?: string): { attempts: number; correct: number } {
+    const base = this.db
       .select({
         attempts: sql<number>`COUNT(*)`,
         correct: sql<number>`COALESCE(SUM(correct), 0)`,
       })
-      .from(practiceAttempts)
-      .get();
+      .from(practiceAttempts);
+    const r = canvasId ? base.where(eq(practiceAttempts.canvas_id, canvasId)).get() : base.get();
     return { attempts: r?.attempts ?? 0, correct: r?.correct ?? 0 };
   }
 }
@@ -185,18 +186,46 @@ export class PracticeRepo {
 export class CardRepo {
   constructor(private db: Db) {}
 
-  list(): KnowledgeCard[] {
-    return this.db.select().from(knowledgeCards).orderBy(desc(knowledgeCards.created_at)).all().map(cardFromRow);
-  }
-
-  due(now: number): KnowledgeCard[] {
+  /** Cards in ONE workspace, newest first. */
+  list(canvasId: string): KnowledgeCard[] {
     return this.db
       .select()
       .from(knowledgeCards)
-      .where(lte(knowledgeCards.due_at, now))
+      .where(eq(knowledgeCards.canvas_id, canvasId))
+      .orderBy(desc(knowledgeCards.created_at))
+      .all()
+      .map(cardFromRow);
+  }
+
+  /** Due cards in ONE workspace. */
+  due(now: number, canvasId: string): KnowledgeCard[] {
+    return this.db
+      .select()
+      .from(knowledgeCards)
+      .where(and(eq(knowledgeCards.canvas_id, canvasId), lte(knowledgeCards.due_at, now)))
       .orderBy(knowledgeCards.due_at)
       .all()
       .map(cardFromRow);
+  }
+
+  /** Every card across workspaces — EXPORT ONLY (explicit user action). */
+  allForExport(): KnowledgeCard[] {
+    return this.db.select().from(knowledgeCards).orderBy(desc(knowledgeCards.created_at)).all().map(cardFromRow);
+  }
+
+  /** Aggregate counts for app-level stats (never exposes rows). */
+  countAll(canvasId?: string): number {
+    const q = this.db.select({ n: sql<number>`COUNT(*)` }).from(knowledgeCards);
+    const r = canvasId ? q.where(eq(knowledgeCards.canvas_id, canvasId)).get() : q.get();
+    return r?.n ?? 0;
+  }
+
+  countDue(now: number, canvasId?: string): number {
+    const q = this.db.select({ n: sql<number>`COUNT(*)` }).from(knowledgeCards);
+    const r = canvasId
+      ? q.where(and(eq(knowledgeCards.canvas_id, canvasId), lte(knowledgeCards.due_at, now))).get()
+      : q.where(lte(knowledgeCards.due_at, now)).get();
+    return r?.n ?? 0;
   }
 
   get(id: string): KnowledgeCard | undefined {
@@ -249,7 +278,7 @@ type ConceptRow = typeof conceptMastery.$inferSelect;
 function conceptFromRow(r: ConceptRow): ConceptMastery {
   return {
     concept: r.concept,
-    canvas_id: null,
+    canvas_id: r.canvas_id,
     review_state: safeParse<ReviewState>(r.review_state, {
       due_at: r.due_at,
       interval_days: 0,
@@ -272,8 +301,12 @@ function conceptFromRow(r: ConceptRow): ConceptMastery {
 export class ConceptMasteryRepo {
   constructor(private db: Db) {}
 
-  get(concept: string): ConceptMastery | undefined {
-    const r = this.db.select().from(conceptMastery).where(eq(conceptMastery.concept, concept)).get();
+  get(canvasId: string, concept: string): ConceptMastery | undefined {
+    const r = this.db
+      .select()
+      .from(conceptMastery)
+      .where(and(eq(conceptMastery.canvas_id, canvasId), eq(conceptMastery.concept, concept)))
+      .get();
     return r ? conceptFromRow(r) : undefined;
   }
 
@@ -281,6 +314,7 @@ export class ConceptMasteryRepo {
     this.db
       .insert(conceptMastery)
       .values({
+        canvas_id: cm.canvas_id,
         concept: cm.concept,
         review_state: JSON.stringify(cm.review_state),
         due_at: cm.review_state.due_at,
@@ -289,7 +323,7 @@ export class ConceptMasteryRepo {
         updated_at: cm.updated_at,
       })
       .onConflictDoUpdate({
-        target: conceptMastery.concept,
+        target: [conceptMastery.canvas_id, conceptMastery.concept],
         set: {
           review_state: JSON.stringify(cm.review_state),
           due_at: cm.review_state.due_at,
@@ -301,19 +335,26 @@ export class ConceptMasteryRepo {
     return cm;
   }
 
-  /** Concepts whose FSRS due time has arrived, soonest first (weak topics first). */
-  due(now: number): ConceptMastery[] {
+  /** Concepts in ONE workspace whose FSRS due time has arrived, soonest first. */
+  due(canvasId: string, now: number): ConceptMastery[] {
     return this.db
       .select()
       .from(conceptMastery)
-      .where(lte(conceptMastery.due_at, now))
+      .where(and(eq(conceptMastery.canvas_id, canvasId), lte(conceptMastery.due_at, now)))
       .orderBy(conceptMastery.due_at)
       .all()
       .map(conceptFromRow);
   }
 
-  all(): ConceptMastery[] {
-    return this.db.select().from(conceptMastery).orderBy(desc(conceptMastery.updated_at)).all().map(conceptFromRow);
+  /** All scoped mastery rows for ONE workspace. */
+  all(canvasId: string): ConceptMastery[] {
+    return this.db
+      .select()
+      .from(conceptMastery)
+      .where(eq(conceptMastery.canvas_id, canvasId))
+      .orderBy(desc(conceptMastery.updated_at))
+      .all()
+      .map(conceptFromRow);
   }
 }
 
@@ -363,17 +404,19 @@ export class MaterialRepo {
     return r ? materialFromRow(r) : undefined;
   }
 
-  list(): Omit<SourceMaterial, "content">[] {
+  /** Materials in ONE workspace (metadata only). */
+  list(canvasId: string): Omit<SourceMaterial, "content">[] {
     return this.db
       .select()
       .from(sourceMaterials)
+      .where(eq(sourceMaterials.canvas_id, canvasId))
       .orderBy(desc(sourceMaterials.created_at))
       .all()
       .map((r) => materialMeta(r));
   }
 
-  /** Full materials (with content) — used for shareable export (roadmap 7). */
-  listFull(): SourceMaterial[] {
+  /** Full materials across every workspace — EXPORT ONLY (explicit user action). */
+  listFullForExport(): SourceMaterial[] {
     return this.db
       .select()
       .from(sourceMaterials)
@@ -382,12 +425,12 @@ export class MaterialRepo {
       .map(materialFromRow);
   }
 
-  /** Canvas-attached sources + global ones (null canvas) — what the Source Explorer for a canvas shows. */
+  /** This canvas's sources, and only this canvas's. */
   listForCanvas(canvasId: string): SourceMaterial[] {
     return this.db
       .select()
       .from(sourceMaterials)
-      .where(or(eq(sourceMaterials.canvas_id, canvasId), isNull(sourceMaterials.canvas_id)))
+      .where(eq(sourceMaterials.canvas_id, canvasId))
       .orderBy(desc(sourceMaterials.created_at))
       .all()
       .map(materialFromRow);
@@ -406,8 +449,33 @@ export class MaterialRepo {
         summary: m.summary ?? "",
         key_points: JSON.stringify(m.key_points ?? []),
         concepts: JSON.stringify(m.concepts ?? []),
+        page_map: JSON.stringify(m.pages ?? []),
+        time_map: JSON.stringify(m.time_map ?? []),
         created_at: m.created_at,
       })
+      .run();
+  }
+
+  /** Path to the original recording, kept so citations can play from a timestamp. */
+  setAudioPath(materialId: string, audioPath: string): void {
+    this.db.update(sourceMaterials).set({ audio_path: audioPath }).where(eq(sourceMaterials.id, materialId)).run();
+  }
+
+  audioPath(materialId: string): string | null {
+    const row = this.db
+      .select({ path: sourceMaterials.audio_path })
+      .from(sourceMaterials)
+      .where(eq(sourceMaterials.id, materialId))
+      .get();
+    return row?.path ?? null;
+  }
+
+  /** Record that a source was chunked (and, when possible, embedded) for retrieval. */
+  updateIndexState(id: string, chunkCount: number) {
+    this.db
+      .update(sourceMaterials)
+      .set({ indexed_at: Date.now(), chunk_count: chunkCount })
+      .where(eq(sourceMaterials.id, id))
       .run();
   }
 
@@ -435,8 +503,45 @@ type MaterialRow = {
   summary: string | null;
   key_points: string | null;
   concepts: string | null;
+  indexed_at: number | null;
+  chunk_count: number;
+  page_map: string | null;
+  time_map: string | null;
   created_at: number;
 };
+
+function pageRanges(json: string | null): { page: number; start: number; end: number }[] {
+  if (!json) return [];
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((p) => {
+      if (!p || typeof p !== "object") return [];
+      const { page, start, end } = p as { page?: unknown; start?: unknown; end?: unknown };
+      return typeof page === "number" && typeof start === "number" && typeof end === "number" ? [{ page, start, end }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** Time ranges for transcribed recordings; unknown/old rows parse to []. */
+function timeRanges(json: string | null): SourceMaterial["time_map"] {
+  if (!json) return [];
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((p) => {
+      if (!p || typeof p !== "object") return [];
+      const { start, end, at_ms } = p as { start?: unknown; end?: unknown; at_ms?: unknown };
+      return typeof start === "number" && typeof end === "number" && typeof at_ms === "number"
+        ? [{ start, end, at_ms }]
+        : [];
+    });
+  } catch {
+    return [];
+  }
+}
 
 function materialFromRow(r: MaterialRow): SourceMaterial {
   return {
@@ -445,10 +550,14 @@ function materialFromRow(r: MaterialRow): SourceMaterial {
     title: r.title,
     content: r.content,
     char_count: r.char_count,
-    canvas_id: r.canvas_id ?? null,
+    canvas_id: r.canvas_id ?? "",
     summary: r.summary ?? "",
     key_points: jsonStrArr(r.key_points),
     concepts: jsonStrArr(r.concepts),
+      indexed_at: r.indexed_at ?? null,
+    chunk_count: r.chunk_count ?? 0,
+    pages: pageRanges(r.page_map),
+    time_map: timeRanges(r.time_map),
     created_at: r.created_at,
   };
 }
@@ -460,10 +569,14 @@ function materialMeta(r: MaterialRow): Omit<SourceMaterial, "content"> {
     kind: r.kind as SourceMaterial["kind"],
     title: r.title,
     char_count: r.char_count,
-    canvas_id: r.canvas_id ?? null,
+    canvas_id: r.canvas_id ?? "",
     summary: r.summary ?? "",
     key_points: jsonStrArr(r.key_points),
     concepts: jsonStrArr(r.concepts),
+      indexed_at: r.indexed_at ?? null,
+    chunk_count: r.chunk_count ?? 0,
+    pages: pageRanges(r.page_map),
+    time_map: timeRanges(r.time_map),
     created_at: r.created_at,
   };
 }

@@ -22,7 +22,7 @@ const PANE = { width: 1200, height: 800 };
 
 describe("computeFocusViewport", () => {
   it("centers a short answer and caps the zoom (AC5: no excessive zoom-in)", () => {
-    // A 420x300 card in a 1200x800 pane would fit at ~2.0x — must be capped at FOCUS_MAX_ZOOM.
+    // A 420x300 card in a 1200x800 pane would fit at ~2.0x - must be capped at FOCUS_MAX_ZOOM.
     const target: Box = { x: 1000, y: 500, width: 420, height: 300 };
     const vp = computeFocusViewport(target, PANE);
     expect(vp.zoom).toBe(FOCUS_MAX_ZOOM);
@@ -49,7 +49,7 @@ describe("computeFocusViewport", () => {
   });
 
   it("never zooms below the readable minimum for very long answers (AC4/AC8)", () => {
-    // A 420x2400 card (long answer + visual) fits at 0.253 — must clamp up to FOCUS_MIN_ZOOM.
+    // A 420x2400 card (long answer + visual) fits at 0.253 - must clamp up to FOCUS_MIN_ZOOM.
     const target: Box = { x: 0, y: 0, width: 420, height: 2400 };
     const vp = computeFocusViewport(target, PANE);
     expect(vp.zoom).toBe(FOCUS_MIN_ZOOM);
@@ -137,7 +137,7 @@ describe("answerGroupBox (focus target selection)", () => {
   });
 });
 
-describe("consecutive answers — each new focus target is fitted independently", () => {
+describe("consecutive answers - each new focus target is fitted independently", () => {
   it("a second, larger answer re-fits without re-using the first focus", () => {
     const first: Box = { x: 0, y: 0, width: 420, height: 260 };
     const second: Box = { x: 40, y: 560, width: 460, height: 900 }; // follow-up lower-right, taller
@@ -152,14 +152,14 @@ describe("consecutive answers — each new focus target is fitted independently"
     expect(boxChanged(first, second)).toBe(true);
   });
 
-  it("identical re-focus (same layout, same node) is a no-op — no animation loop", () => {
+  it("identical re-focus (same layout, same node) is a no-op - no animation loop", () => {
     const box: Box = { x: 0, y: 0, width: 420, height: 260 };
     expect(boxChanged(box, { ...box })).toBe(false);
     expect(computeFocusViewport(box, PANE)).toEqual(computeFocusViewport({ ...box }, PANE));
   });
 });
 
-describe("boxChanged (stability detection — no animation loops)", () => {
+describe("boxChanged (stability detection - no animation loops)", () => {
   const base: Box = { x: 100, y: 100, width: 420, height: 600 };
 
   it("first focus of a new box always counts as changed", () => {
@@ -221,7 +221,7 @@ describe("rectToGraphBox (DOM rect → graph box, focus fallback)", () => {
   });
 });
 
-describe("entitiesBBox (roadmap E — culling-safe canvas fit)", () => {
+describe("entitiesBBox (roadmap E - culling-safe canvas fit)", () => {
   it("returns null for no entries (empty canvas must not fit)", () => {
     expect(entitiesBBox([])).toBeNull();
   });
@@ -244,7 +244,7 @@ describe("entitiesBBox (roadmap E — culling-safe canvas fit)", () => {
   });
 });
 
-describe("fitAllViewport (roadmap E — initial whole-canvas fit)", () => {
+describe("fitAllViewport (roadmap E - initial whole-canvas fit)", () => {
   const PANE = { width: 1200, height: 800 };
 
   it("caps at maxZoom for a small box and keeps it centered", () => {
@@ -270,7 +270,7 @@ describe("fitAllViewport (roadmap E — initial whole-canvas fit)", () => {
   });
 });
 
-describe("cardLoD (roadmap E — level of detail)", () => {
+describe("cardLoD (roadmap E - level of detail)", () => {
   it("is compact below the threshold, full at/above it", () => {
     expect(cardLoD(LOD_COMPACT_ZOOM - 0.01, { selected: false, streaming: false })).toBe("compact");
     expect(cardLoD(LOD_COMPACT_ZOOM, { selected: false, streaming: false })).toBe("full");

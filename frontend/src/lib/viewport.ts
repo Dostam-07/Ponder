@@ -28,7 +28,7 @@ export interface Viewport {
 /**
  * Card size assumed when a node has no measured dimensions yet (NODE_W = 420,
  * a typical card height). Used for culling-safe viewport math: off-screen nodes
- * are never rendered, so their measured size is unknown — the layout truth is
+ * are never rendered, so their measured size is unknown - the layout truth is
  * their graph position plus this default.
  */
 export const DEFAULT_CARD = { width: 420, height: 320 } as const;
@@ -36,7 +36,7 @@ export const DEFAULT_CARD = { width: 420, height: 320 } as const;
 /**
  * Bounding box over explicit graph-space rectangles (null when empty).
  * `padding` grows the box outward. This lets CanvasStage fit an entire canvas
- * from STORE data alone — no requirement that every node be rendered and
+ * from STORE data alone - no requirement that every node be rendered and
  * measured (which off-screen culling makes impossible on large canvases).
  */
 export function entitiesBBox(entries: { x: number; y: number; width: number; height: number }[], padding = 0): Box | null {
@@ -56,13 +56,13 @@ export function entitiesBBox(entries: { x: number; y: number; width: number; hei
 
 /**
  * Level-of-detail threshold (roadmap E): below this zoom a 420px card is under
- * ~150px on screen — its text is unreadable, so cards render as compact
+ * ~150px on screen - its text is unreadable, so cards render as compact
  * summaries instead of full fidelity. Selected and streaming cards always keep
  * full fidelity regardless of zoom (usability of the node being used).
  */
 export const LOD_COMPACT_ZOOM = 0.35;
 
-/** Which detail level a card renders at. Pure — unit-testable. */
+/** Which detail level a card renders at. Pure - unit-testable. */
 export function cardLoD(zoom: number, opts: { selected: boolean; streaming: boolean }): "full" | "compact" {
   if (opts.selected || opts.streaming) return "full";
   return zoom < LOD_COMPACT_ZOOM ? "compact" : "full";
@@ -70,16 +70,16 @@ export function cardLoD(zoom: number, opts: { selected: boolean; streaming: bool
 
 /** Breathing room (px) around the focused content so it never touches the viewport edges. */
 export const FOCUS_PADDING = 96;
-/** Never fit below this — text becomes unreadable for long answers. */
+/** Never fit below this - text becomes unreadable for long answers. */
 export const FOCUS_MIN_ZOOM = 0.4;
-/** Never fit above this — short answers must not be blown up excessively. */
+/** Never fit above this - short answers must not be blown up excessively. */
 export const FOCUS_MAX_ZOOM = 1.1;
 
 export function boxCenter(b: Box): { x: number; y: number } {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
 
-/** Smallest box containing both — used to include the parent question card in the focus group. */
+/** Smallest box containing both - used to include the parent question card in the focus group. */
 export function unionBox(a: Box, b: Box): Box {
   const x = Math.min(a.x, b.x);
   const y = Math.min(a.y, b.y);
@@ -90,7 +90,7 @@ export function unionBox(a: Box, b: Box): Box {
 
 /**
  * The "answer group" that auto-focus fits: the measured box of the new answer
- * node, unioned with its parent question card's box when measurable — so the
+ * node, unioned with its parent question card's box when measurable - so the
  * question stays visible alongside its answer. Without a measurable parent,
  * the answer alone is the group.
  */
@@ -103,7 +103,7 @@ export function answerGroupBox(node: Box, parent?: Box): Box {
  *
  * zoom = the largest zoom that fits target (incl. padding) into the pane,
  * clamped to [minZoom, maxZoom]. At the clamp bounds the content is still
- * centered — a very large answer overflows symmetrically rather than being
+ * centered - a very large answer overflows symmetrically rather than being
  * anchored to a corner, so it stays readable and not hidden behind UI.
  */
 export function computeFocusViewport(
@@ -127,7 +127,7 @@ export function computeFocusViewport(
 }
 
 /**
- * Viewport that fits `box` into `pane` with breathing room — the INITIAL
+ * Viewport that fits `box` into `pane` with breathing room - the INITIAL
  * whole-canvas fit (vs computeFocusViewport's answer-fit clamps). `inset` is
  * the total fraction of the pane reserved as margin (0.3 → 15% per side, the
  * same proportion fitView's `padding: 0.15` uses).
@@ -180,7 +180,7 @@ export function rectToGraphBox(
 }
 
 /**
- * Whether a box changed enough since the last focus to justify re-centering —
+ * Whether a box changed enough since the last focus to justify re-centering -
  * e.g. a visual/image rendered after the answer finished. Sub-pixel and
  * tiny measurement jitter must NOT re-trigger the animation.
  */

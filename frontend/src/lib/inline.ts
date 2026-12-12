@@ -1,5 +1,5 @@
 /**
- * Minimal inline renderer for answer text: **bold** and *italic* only — enough for
+ * Minimal inline renderer for answer text: **bold** and *italic* only - enough for
  * LLM answers, no HTML injection surface (everything is React text nodes).
  */
 export function renderInline(text: string): { text: string; bold?: boolean; italic?: boolean }[] {

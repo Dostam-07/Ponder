@@ -309,7 +309,7 @@ export function SimulationVisual({ spec }: { spec: SimSpec }) {
           <label key={p.key} className="block">
             <span className="flex justify-between text-micro text-ink-300">
               <span>{p.label}</span>
-              <span className="text-amber-300 tabular-nums">
+              <span className="text-spark-300 tabular-nums">
                 {values[p.key] ?? p.value}
                 {p.unit ? ` ${p.unit}` : ""}
               </span>
@@ -321,7 +321,7 @@ export function SimulationVisual({ spec }: { spec: SimSpec }) {
               step={p.step}
               value={values[p.key] ?? p.value}
               onChange={(e) => set(p.key, Number(e.target.value))}
-              className="mt-1 w-full accent-amber-500"
+              className="mt-1 w-full accent-spark-500"
               aria-label={p.label}
             />
           </label>

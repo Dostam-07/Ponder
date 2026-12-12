@@ -134,7 +134,7 @@ describe("simulatePendulum", () => {
       for (const pt of r.points) {
         expect(Number.isFinite(pt.t)).toBe(true);
         expect(Number.isFinite(pt.theta)).toBe(true);
-        // energy can't exceed the start: |θ| bounded by the initial amplitude (undamped) —
+        // energy can't exceed the start: |θ| bounded by the initial amplitude (undamped) -
         // with damping it only shrinks, so bound by start angle + numerical slack
         expect(Math.abs(pt.theta)).toBeLessThan(Math.max(p.start_angle, 5) * (1 + 0.02));
       }
@@ -149,7 +149,7 @@ describe("simulateRcCircuit", () => {
   it("reproduces the exact closed form: V(τ) = 63.2% of V0, V(5τ) ≈ 99.3%", () => {
     const V0 = 12;
     const R = 20000;
-    const C = 50; // µF → τ = RC = 1s
+    const C = 50; // µF -> τ = RC = 1s // ds-allow-hardcode: simulation input
     const r = simulateRcCircuit({ voltage: V0, resistance: R, capacitance: C });
     expect(r.tau).toBeCloseTo((R * C) / 1e6, 6);
     expect(r.vAtTau).toBeCloseTo(V0 * (1 - Math.exp(-1)), 3);

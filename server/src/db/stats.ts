@@ -1,7 +1,7 @@
 import type { LearningStats, AppStats } from "@canvas-learn/shared";
 import type { Db } from "./client.js";
 import { appState, nodes } from "./schema.js";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { PracticeRepo, CardRepo } from "./learningRepos.js";
 
 /**
@@ -56,21 +56,22 @@ export class StatsRepo {
       .run();
   }
 
-  learning(): LearningStats {
+  /** Learning metrics — scoped to one workspace when canvasId is given. */
+  learning(canvasId?: string): LearningStats {
     const completed = this.db
       .select({ n: sql<number>`COUNT(*)` })
       .from(nodes)
-      .where(eq(nodes.status, "complete"))
+      .where(canvasId ? and(eq(nodes.status, "complete"), eq(nodes.canvas_id, canvasId)) : eq(nodes.status, "complete"))
       .get();
-    const { attempts, correct } = this.practice.stats();
+    const { attempts, correct } = this.practice.stats(canvasId);
     return {
       concepts_explored: completed?.n ?? 0,
-      cards_count: this.cards.list().length,
-      due_count: this.cards.due(Date.now()).length,
+      cards_count: this.cards.countAll(canvasId),
+      due_count: this.cards.countDue(Date.now(), canvasId),
       attempts_count: attempts,
       correct_count: correct,
       accuracy: attempts > 0 ? Math.round((correct / attempts) * 100) : null,
-      weak_concepts: this.practice.weakConcepts(),
+      weak_concepts: canvasId ? this.practice.weakConcepts(canvasId) : [],
     };
   }
 }

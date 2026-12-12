@@ -22,3 +22,9 @@ Thumbs.db
 # logs
 *.log
 npm-debug.log*
+
+# local agent config and UI captures
+.claude/settings.local.json
+frontend/.ui-recall/
+server/qsnap.db*
+.ui-*/

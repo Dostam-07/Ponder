@@ -576,3 +576,10 @@ export const LockIcon = (p: IconProps) => (
     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
   </Svg>
 );
+
+export const TrendIcon = (p: IconProps) => (
+  <Svg className={p.className}>
+    <polyline points="3 17 9 11 13 15 21 6" />
+    <polyline points="15 6 21 6 21 12" />
+  </Svg>
+);

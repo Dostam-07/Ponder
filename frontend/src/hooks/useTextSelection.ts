@@ -26,7 +26,7 @@ export function useTextSelection(
 
       if (!sel || sel.isCollapsed || text.length < 2) {
         // If focus sits in an input/textarea, the field took the document selection
-        // (e.g. the Ask Ponder panel auto-focusing its input) — that is not a
+        // (e.g. the Ask Ponder panel auto-focusing its input) - that is not a
         // user dismissal, so keep the current anchor.
         const ae = document.activeElement;
         const typing =

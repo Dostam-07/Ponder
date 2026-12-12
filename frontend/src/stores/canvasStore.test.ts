@@ -64,7 +64,7 @@ beforeEach(() => {
   });
 });
 
-describe("focusRequest — new answer routing (AC1/AC2/AC3)", () => {
+describe("focusRequest - new answer routing (AC1/AC2/AC3)", () => {
   it("starts with no focus request", () => {
     expect(useCanvasStore.getState().focusRequest).toBeNull();
   });
@@ -77,7 +77,7 @@ describe("focusRequest — new answer routing (AC1/AC2/AC3)", () => {
     expect(st.streamingIds.has(NODE_A1)).toBe(true); // auto-focus waits for the answer to finish
   });
 
-  it("consecutive questions: each new node bumps seq — the newest request always wins", () => {
+  it("consecutive questions: each new node bumps seq - the newest request always wins", () => {
     useCanvasStore.getState().loadGraph(CANVAS_A, "A", []);
     useCanvasStore.getState().applyAskEvent({ type: "node_created", node: node(NODE_A1, CANVAS_A) });
     useCanvasStore.getState().applyAskEvent({ type: "node_created", node: node(NODE_A2, CANVAS_A, { parent_id: NODE_A1, branch_origin: "followup_box" }) });
@@ -173,7 +173,7 @@ describe("visual lifecycle events", () => {
   });
 });
 
-describe("focusRequest — canvas navigation safety (AC4/AC6/AC7)", () => {
+describe("focusRequest - canvas navigation safety (AC4/AC6/AC7)", () => {
   it("loading a different canvas drops the stale focus request (no cross-canvas focus)", () => {
     useCanvasStore.getState().loadGraph(CANVAS_A, "A", [node(NODE_A1, CANVAS_A)]);
     useCanvasStore.getState().applyAskEvent({ type: "node_created", node: node(NODE_A2, CANVAS_A, { parent_id: NODE_A1 }) });
@@ -211,7 +211,7 @@ describe("focusRequest — canvas navigation safety (AC4/AC6/AC7)", () => {
   });
 });
 
-describe("canvas_titled event — live conversation naming", () => {
+describe("canvas_titled event - live conversation naming", () => {
   it("updates the header title when the viewed canvas gets its real title", () => {
     useCanvasStore.getState().loadGraph(CANVAS_A, "Untitled canvas", []);
     useCanvasStore.getState().applyAskEvent({ type: "canvas_titled", canvas_id: CANVAS_A, title: "Gravity" });
@@ -259,7 +259,7 @@ describe("per-canvas viewport memory (AC5: refresh/navigation restores the right
   });
 });
 
-describe("requestFocus — jumping to an existing node (Source Explorer)", () => {
+describe("requestFocus - jumping to an existing node (Source Explorer)", () => {
   it("requests focus with a fresh, monotonically increasing seq", () => {
     useCanvasStore.getState().loadGraph(CANVAS_A, "A", [node(NODE_A1, CANVAS_A, { status: "complete" })]);
     useCanvasStore.getState().requestFocus(NODE_A1);

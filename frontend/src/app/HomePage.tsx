@@ -128,13 +128,13 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
                     onClick={() => setIcon(id)}
                     className={`relative flex items-center justify-center rounded-lg p-2.5 transition-colors ${
                       selected
-                        ? "bg-ink-800 text-amber-400 border border-amber-500/40"
+                        ? "bg-ink-800 text-spark-400 border border-spark-500/40"
                         : "text-ink-400 hover:bg-ink-800 hover:text-ink-200 border border-transparent"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                     {selected && (
-                      <span className="absolute -top-1 -right-1 bg-amber-500 text-ink-950 rounded-full p-0.5">
+                      <span className="absolute -top-1 -right-1 bg-spark-500 text-ink-950 rounded-full p-0.5">
                         <CheckIcon className="w-2.5 h-2.5" />
                       </span>
                     )}
@@ -160,7 +160,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
           {/* Identity mark */}
           <active.Icon className="w-10 h-10 ponder-mark mb-4 text-ink-400" aria-hidden="true" />
 
-          {/* Headline — specific to Ponder's canvas+graph+review loop */}
+          {/* Headline: specific to Ponder's canvas+graph+review loop */}
           <h1 className="max-w-xl text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-ink-100 leading-[1.05] text-left">
             Ask a question. Follow the connections. Make it yours.
           </h1>
@@ -180,14 +180,14 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
             />
           </div>
 
-          {/* Status line — real data only */}
+          {/* Status line: real data only */}
           {creating ? (
             <p className="text-ink-500 text-sm mt-6" role="status">
               Setting up your first canvas…
             </p>
           ) : askBusy ? (
             <p className="text-ink-500 text-sm mt-6" role="status">
-              Answering your previous question — open its canvas in the sidebar to watch it stream.
+              Answering your previous question: open its canvas in the sidebar to watch it stream.
             </p>
           ) : hasStats && s ? (
             <p className="text-sm text-ink-400 mt-6" aria-label="Your learning progress">
@@ -199,7 +199,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
               {s.cards_count > 0 && (
                 <span>
                   {s.concepts_explored > 0 ? " · " : ""}
-                  {s.due_count > 0 ? <span className="text-amber-400">{s.due_count} to review</span> : <span>{s.cards_count} knowledge card{s.cards_count === 1 ? "" : "s"}</span>}
+                  {s.due_count > 0 ? <span className="text-spark-400">{s.due_count} to review</span> : <span>{s.cards_count} knowledge card{s.cards_count === 1 ? "" : "s"}</span>}
                 </span>
               )}
               {s.accuracy !== null && (
@@ -215,7 +215,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
         {/* ---------- RIGHT: Visual scene (placeholder for generated notebook image) ---------- */}
         <aside className="hidden lg:block lg:flex-1 lg:max-w-[36rem] lg:mx-10 lg:my-10 relative">
           <div className="hero-scene aspect-[4/3] min-h-[28rem]">
-            {/* Placeholder — replace with generated notebook scene */}
+            {/* Placeholder: replace with generated notebook scene */}
             <div className="absolute inset-0 flex items-center justify-center bg-ink-850">
               <div className="text-center px-6">
                 <svg className="w-16 h-16 mx-auto mb-4 text-ink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -223,7 +223,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                   <path d="M8 7h10M8 11h10M8 15h6" />
                 </svg>
-                <p className="text-sm text-ink-500">Notebook scene — generated image goes here</p>
+                <p className="text-sm text-ink-500">Notebook scene: generated image goes here</p>
                 <p className="text-xs text-ink-600 mt-1">Replace with: open notebook on desk, morning light, one page with hand-drawn concept map</p>
               </div>
             </div>
@@ -242,18 +242,18 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
           {EXAMPLES.map(({ q, Icon }, i) => (
             <button
               key={q}
-              className="example-card group flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 px-4 py-3.5 text-left hover:border-amber-500/40 hover:bg-ink-800 transition-ui disabled:opacity-50"
+              className="example-card group flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-850 px-4 py-3.5 text-left hover:border-spark-500/40 hover:bg-ink-800 transition-ui disabled:opacity-50"
               disabled={creating || askBusy}
               onClick={() =>
                 onAsk({ parent_id: null, branch_origin: "thread", question: q, position: { x: 0, y: 0 }, model_speed: "fast", web_search: false })
               }
               title={`Ask: ${q}`}
             >
-              <span className="shrink-0 w-8 h-8 rounded-lg bg-ink-800 border border-ink-700 flex items-center justify-center text-ink-400 group-hover:text-amber-400 group-hover:border-amber-500/40 transition-ui">
+              <span className="shrink-0 w-8 h-8 rounded-lg bg-ink-800 border border-ink-700 flex items-center justify-center text-ink-400 group-hover:text-spark-400 group-hover:border-spark-500/40 transition-ui">
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="flex-1 text-sm leading-snug text-ink-200 transition-ui group-hover:text-ink-100">{q}</span>
-              <span className="example-arrow shrink-0 text-ink-500 group-hover:text-amber-400 transition-ui" aria-hidden="true">
+              <span className="example-arrow shrink-0 text-ink-500 group-hover:text-spark-400 transition-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -288,7 +288,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
                 action === "graph"
                   ? "Open your knowledge graph"
                   : action === "library"
-                    ? "Open your library — saved ideas, cards, sources"
+                    ? "Open your library: saved ideas, cards, sources"
                     : action === "canvas"
                       ? "Open your canvas"
                       : "Type a question and ask Ponder to challenge it"
@@ -311,7 +311,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
             {connections.data.connections.slice(0, 1).map((c) => (
               <div key={c.question}>
                 <p className="text-sm text-ink-300 leading-relaxed">
-                  <span className="text-amber-400 font-medium">Connection{recentCanvas ? ` in ${recentCanvas.title}` : ""} · </span>
+                  <span className="text-spark-400 font-medium">Connection{recentCanvas ? ` in ${recentCanvas.title}` : ""} · </span>
                   {c.b_title ? (
                     <>
                       <span className="text-ink-100">{c.a_title}</span> and <span className="text-ink-100">{c.b_title}</span> share an idea.
@@ -322,7 +322,7 @@ export function HomePage({ creating, askBusy = false, onAsk, onOpenSettings }: P
                   {c.why}
                 </p>
                 <button
-                  className="text-xs text-amber-400 hover:text-amber-300 mt-2 transition-ui"
+                  className="text-xs text-spark-400 hover:text-spark-300 mt-2 transition-ui"
                   onClick={() =>
                     onAsk({ parent_id: null, branch_origin: "thread", question: c.question, position: { x: 0, y: 0 }, model_speed: "fast", web_search: false })
                   }

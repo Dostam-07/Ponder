@@ -15,7 +15,7 @@ const homeAsk: Omit<AskRequest, "canvas_id"> = {
   web_search: false,
 };
 
-describe("resolveAskTarget — Home questions always get a fresh canvas", () => {
+describe("resolveAskTarget - Home questions always get a fresh canvas", () => {
   it("routes a Home question to a NEW canvas even when canvases already exist (regression)", () => {
     // Canvas list arrives most-recent-first: CANVAS_A is the one the bug routed into.
     expect(resolveAskTarget("home", { page: "home" }, [CANVAS_A, CANVAS_B])).toEqual({ kind: "new-canvas" });
@@ -44,7 +44,7 @@ describe("resolveAskTarget — Home questions always get a fresh canvas", () => 
   });
 });
 
-describe("resolveAskTarget — in-canvas follow-ups stay in the current canvas", () => {
+describe("resolveAskTarget - in-canvas follow-ups stay in the current canvas", () => {
   it("keeps a follow-up on the canvas the user is viewing", () => {
     expect(resolveAskTarget("canvas", { page: "canvas", canvasId: CANVAS_A })).toEqual({
       kind: "existing-canvas",
@@ -53,7 +53,7 @@ describe("resolveAskTarget — in-canvas follow-ups stay in the current canvas",
   });
 
   it("stays on the current canvas even when another canvas is more recent", () => {
-    // CANVAS_B was touched most recently, but the user is on CANVAS_A — the
+    // CANVAS_B was touched most recently, but the user is on CANVAS_A - the
     // follow-up must NOT jump to the most recent canvas.
     expect(resolveAskTarget("canvas", { page: "canvas", canvasId: CANVAS_A }, [CANVAS_B, CANVAS_A])).toEqual({
       kind: "existing-canvas",
@@ -68,7 +68,7 @@ describe("resolveAskTarget — in-canvas follow-ups stay in the current canvas",
   });
 });
 
-describe("pendingAskFor — queued Home questions only stream onto their own canvas", () => {
+describe("pendingAskFor - queued Home questions only stream onto their own canvas", () => {
   it("returns the question when the canvas it was created for loads", () => {
     const pending: PendingAsk = { canvasId: CANVAS_A, ask: homeAsk };
     expect(pendingAskFor(pending, CANVAS_A)).toEqual(homeAsk);
@@ -85,7 +85,7 @@ describe("pendingAskFor — queued Home questions only stream onto their own can
   });
 });
 
-describe("parseHash / routeToHash — refresh and direct-link safety", () => {
+describe("parseHash / routeToHash - refresh and direct-link safety", () => {
   it("restores a canvas deep link on refresh", () => {
     expect(parseHash(`#/canvas/${CANVAS_A}`)).toEqual({ page: "canvas", canvasId: CANVAS_A });
   });

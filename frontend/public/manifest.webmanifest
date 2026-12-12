@@ -2,7 +2,7 @@
   "name": "Ponder",
   "short_name": "Ponder",
   "description": "Ask anything, explore ideas on an infinite canvas, and think deeper.",
-  "start_url": "/",
+  "start_url": "/#/",
   "display": "standalone",
   "background_color": "#0f0f13",
   "theme_color": "#7C3AED",

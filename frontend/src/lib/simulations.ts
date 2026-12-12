@@ -78,11 +78,11 @@ export interface RcResult {
 export interface LogisticResult {
   kind: "logistic";
   points: { t: number; p: number }[];
-  /** time at which P = K/2 (inflection — fastest growth) */
+  /** time at which P = K/2 (inflection - fastest growth) */
   tInflection: number;
   /** max growth rate r·K/4 (individuals/time) */
   maxGrowth: number;
-  /** time to double from P0 (undefined when P0 ≥ K/2 — already past doubling) */
+  /** time to double from P0 (undefined when P0 ≥ K/2 - already past doubling) */
   tDouble: number | null;
   /** horizon actually plotted (time when P reaches 99.9% of K, capped) */
   horizon: number;
@@ -192,11 +192,11 @@ export function simulateBinomial(params: Record<string, number>): BinomialResult
 }
 
 /**
- * Damped pendulum — the full nonlinear equation θ″ = −(g/L)·sin θ − b·θ′
+ * Damped pendulum - the full nonlinear equation θ″ = −(g/L)·sin θ − b·θ′
  * integrated with semi-implicit (symplectic) Euler, which conserves energy
  * structure for oscillators and stays stable at the step sizes used here.
  * The small-angle period 2π√(L/g) is reported alongside the period MEASURED
- * from the simulated crossings — for large amplitudes the real period is
+ * from the simulated crossings - for large amplitudes the real period is
  * longer, and that difference is exactly what the learner should see.
  */
 export function simulatePendulum(params: Record<string, number>): PendulumResult {
@@ -231,7 +231,7 @@ export function simulatePendulum(params: Record<string, number>): PendulumResult
       if (deg > amplitudeStart) amplitudeStart = deg;
     }
     // semi-implicit Euler: update ω first, then θ (symplectic).
-    // θ″ = −(g/L)·sin θ − b·θ′  — note the MINUS on the damping term;
+    // θ″ = −(g/L)·sin θ − b·θ′  - note the MINUS on the damping term;
     // a plus would be negative damping (energy pumping), which diverges.
     omega += (-(g / L) * Math.sin(theta) - b * omega) * dt;
     const newTheta = theta + omega * dt;
@@ -261,7 +261,7 @@ export function simulatePendulum(params: Record<string, number>): PendulumResult
 }
 
 /**
- * RC circuit — exact closed forms (no integration needed):
+ * RC circuit - exact closed forms (no integration needed):
  * charging from 0: V(t) = V0·(1 − e^(−t/τ)); discharging from V0: V(t) = V0·e^(−t/τ),
  * with τ = R·C. Both curves share the same τ and are plotted over 0…5τ.
  */
@@ -292,7 +292,7 @@ export function simulateRcCircuit(params: Record<string, number>): RcResult {
 }
 
 /**
- * Logistic growth — exact closed form P(t) = K / (1 + ((K−P0)/P0)·e^(−rt)).
+ * Logistic growth - exact closed form P(t) = K / (1 + ((K−P0)/P0)·e^(−rt)).
  * Monotone, bounded by K, with the inflection (fastest growth) at P = K/2.
  */
 export function simulateLogisticGrowth(params: Record<string, number>): LogisticResult {
@@ -329,9 +329,9 @@ export function simulateLogisticGrowth(params: Record<string, number>): Logistic
 }
 
 /**
- * SIR epidemic model — dS/dt = −βSI, dI/dt = βSI − γI, dR/dt = γI in FRACTIONS
+ * SIR epidemic model - dS/dt = −βSI, dI/dt = βSI − γI, dR/dt = γI in FRACTIONS
  * of the population (so S+I+R = 1 is conserved and numbers stay O(1)).
- * Integrated with classic RK4 at dt = 0.01 days — stable across the whole
+ * Integrated with classic RK4 at dt = 0.01 days - stable across the whole
  * parameter range (β ≤ 0.8 keeps the largest eigenwell-conditioned).
  * R0 = β/γ decides everything: R0 < 1 dies out, R0 > 1 peaks then burns out.
  */

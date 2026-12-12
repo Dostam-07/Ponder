@@ -7,7 +7,7 @@ const el = (scrollTop: number, clientHeight = 200, scrollHeight = 600): ScrollMe
   scrollHeight,
 });
 
-describe("wheelShouldConsume — canvas zoom isolation (spec §zoom stability)", () => {
+describe("wheelShouldConsume - canvas zoom isolation (spec §zoom stability)", () => {
   it("never consumes when the text fits (no overflow → canvas zooms normally)", () => {
     expect(wheelShouldConsume(el(0, 300, 300), 120)).toBe(false);
     expect(wheelShouldConsume(el(0, 300, 300), -120)).toBe(false);

@@ -66,7 +66,7 @@ describe("chip question builders", () => {
       `Explain "Field effect" as it appears in "History of the Transistor"`,
     );
     expect(conceptVisualizeQuestion("JFET", "Notes")).toBe(
-      `Create a clear visual — a diagram or chart — explaining "JFET" from "Notes"`,
+      `Create a clear visual - a diagram or chart - explaining "JFET" from "Notes"`,
     );
   });
 });

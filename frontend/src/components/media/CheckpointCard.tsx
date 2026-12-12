@@ -57,7 +57,7 @@ function RemedialBox({ canvasId, lessonId, concept }: { canvasId: string; lesson
   if (!requested) {
     return (
       <button
-        className="mt-2 text-body-sm text-amber-400 underline hover:text-amber-300"
+        className="mt-2 text-body-sm text-spark-400 underline hover:text-spark-300"
         onClick={() => {
           setError("");
           start.mutate();
@@ -96,7 +96,7 @@ function RemedialBox({ canvasId, lessonId, concept }: { canvasId: string; lesson
               }
               if (block.type === "callout") {
                 return (
-                  <p key={i} className="text-body-sm leading-relaxed text-amber-300">
+                  <p key={i} className="text-body-sm leading-relaxed text-spark-300">
                     {block.text}
                   </p>
                 );
@@ -108,7 +108,7 @@ function RemedialBox({ canvasId, lessonId, concept }: { canvasId: string; lesson
                   {block.text}
                   {citation && (
                     <button
-                      className="ml-1 text-micro text-amber-400 underline hover:text-amber-300"
+                      className="ml-1 text-micro text-spark-400 underline hover:text-spark-300"
                       onClick={() => setViewer(citation)}
                       title={`Open ${citation.label || "the source passage"}`}
                     >
@@ -156,7 +156,7 @@ function RemediationHint({
       {plan.target ? (
         <>
           <button
-            className="mt-1.5 text-left text-body-sm text-amber-400 underline hover:text-amber-300"
+            className="mt-1.5 text-left text-body-sm text-spark-400 underline hover:text-spark-300"
             onClick={() => onOpenLesson?.(plan.target!.lesson_id)}
             disabled={!onOpenLesson}
           >
@@ -191,9 +191,9 @@ export function CheckpointCard({ canvasId, sourceKind, sourceId, ord, check, att
   const style = attempt ? VERDICT_STYLE[attempt.verdict] : null;
 
   return (
-    <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+    <div className="rounded-lg border border-spark-500/30 bg-spark-500/5 p-3">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <p className="text-micro uppercase tracking-wider text-amber-400">Checkpoint · {check.concept}</p>
+        <p className="text-micro uppercase tracking-wider text-spark-400">Checkpoint · {check.concept}</p>
         {attempt && style && (
           <span className={`text-micro border rounded-full px-2 py-0.5 ${style.className}`}>{style.label}</span>
         )}
@@ -205,7 +205,7 @@ export function CheckpointCard({ canvasId, sourceKind, sourceId, ord, check, att
           <p className="mt-2 text-body-sm leading-relaxed text-ink-200">{attempt.feedback}</p>
           <p className="mt-1.5 text-micro text-ink-400">You answered: “{attempt.answer}”</p>
           {onReview && attempt.verdict !== "correct" && (
-            <button className="mt-1.5 text-body-sm text-amber-400 underline hover:text-amber-300" onClick={onReview}>
+            <button className="mt-1.5 text-body-sm text-spark-400 underline hover:text-spark-300" onClick={onReview}>
               Re-read the passage this came from
             </button>
           )}
@@ -223,7 +223,7 @@ export function CheckpointCard({ canvasId, sourceKind, sourceId, ord, check, att
           <label className="block mt-2">
             <span className="sr-only">Your answer</span>
             <textarea
-              className="w-full bg-ink-900 border border-ink-700 rounded-lg text-xs text-ink-100 px-2.5 py-2 focus:border-amber-500 focus:outline-none"
+              className="w-full bg-ink-900 border border-ink-700 rounded-lg text-xs text-ink-100 px-2.5 py-2 focus:border-spark-500 focus:outline-none"
               rows={2}
               value={answer}
               maxLength={2000}

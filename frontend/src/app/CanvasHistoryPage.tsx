@@ -91,7 +91,7 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="relative w-full sm:max-w-sm">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fog-500" aria-hidden="true" />
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden="true" />
             <input
               type="search"
               className="input-bar w-full !pl-10"
@@ -102,10 +102,10 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {canvases.data && <p className="text-xs text-fog-400">{canvases.data.length} saved canvas{canvases.data.length === 1 ? "" : "es"} · Recently updated first</p>}
+            {canvases.data && <p className="text-xs text-ink-400">{canvases.data.length} saved canvas{canvases.data.length === 1 ? "" : "es"} · Recently updated first</p>}
             <div className="inline-flex gap-1 rounded-xl border border-ink-700 bg-ink-900 p-1" role="group" aria-label="Canvas history view">
               {([{ id: "grid", label: "Grid", Icon: GridIcon }, { id: "list", label: "List", Icon: ListIcon }] as const).map(({ id, label, Icon }) => (
-                <button key={id} type="button" aria-label={`${label} view`} aria-pressed={view === id} onClick={() => changeView(id)} className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${view === id ? "bg-spark-500/15 text-spark-400" : "text-fog-400 hover:bg-ink-800 hover:text-fog-100"}`}>
+                <button key={id} type="button" aria-label={`${label} view`} aria-pressed={view === id} onClick={() => changeView(id)} className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${view === id ? "bg-spark-500/15 text-spark-400" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100"}`}>
                   <Icon className="h-4 w-4" /> {label}
                 </button>
               ))}
@@ -115,7 +115,7 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
 
         {message && <p className={`settings-notice ${message.kind === "error" ? "is-error" : "is-success"}`} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>}
 
-        {canvases.isPending && <p className="text-sm text-fog-400" role="status">Loading your canvas history…</p>}
+        {canvases.isPending && <p className="text-sm text-ink-400" role="status">Loading your canvas history…</p>}
         {canvases.isError && (
           <div className="settings-notice is-error" role="alert">
             <p>Could not load your canvas history. {canvases.error.message}</p>
@@ -125,8 +125,8 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
         {canvases.data && history.length === 0 && (
           <div className="empty-state">
             <AtomIcon className="mb-3 h-8 w-8 text-spark-400" aria-hidden="true" />
-            <h2 className="text-base font-medium text-fog-200">{canvases.data.length ? "No matching canvases" : "Your canvas history starts here"}</h2>
-            <p className="mt-2 max-w-md text-sm text-fog-400">{canvases.data.length ? "Try another title or clear your search to see all your explorations." : "Start a new exploration. Your canvases will be saved here so you can return to them anytime."}</p>
+            <h2 className="text-base font-medium text-ink-200">{canvases.data.length ? "No matching canvases" : "Your canvas history starts here"}</h2>
+            <p className="mt-2 max-w-md text-sm text-ink-400">{canvases.data.length ? "Try another title or clear your search to see all your explorations." : "Start a new exploration. Your canvases will be saved here so you can return to them anytime."}</p>
           </div>
         )}
         <div data-history-view={view} className={view === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-3"}>
@@ -148,13 +148,13 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
                   <a href={href} data-history-open className={`min-w-0 flex-1 ${view === "grid" ? "block" : "flex items-start gap-3 sm:items-center"}`}>
                     <div className={view === "grid" ? "mb-4 flex items-center justify-between" : "shrink-0"}>
                       <span className="settings-section-icon"><AtomIcon className="h-4 w-4" /></span>
-                      {view === "grid" && <ChevronRightIcon className="h-4 w-4 text-fog-500 group-hover:text-spark-400" />}
+                      {view === "grid" && <ChevronRightIcon className="h-4 w-4 text-ink-500 group-hover:text-spark-400" />}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="break-words text-base font-medium text-fog-100">{canvas.title || "Untitled canvas"}</h2>
+                      <h2 className="break-words text-base font-medium text-ink-100">{canvas.title || "Untitled canvas"}</h2>
                       <div className={view === "grid" ? "mt-2 space-y-3" : "mt-1 flex flex-wrap items-center gap-x-3 gap-y-1"}>
-                        <p className="text-xs text-fog-400">{canvas.node_count} answer{canvas.node_count === 1 ? "" : "s"}</p>
-                        <p className="text-[11px] text-fog-500">Updated <time dateTime={new Date(canvas.updated_at).toISOString()}>{new Date(canvas.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</time></p>
+                        <p className="text-xs text-ink-400">{canvas.node_count} answer{canvas.node_count === 1 ? "" : "s"}</p>
+                        <p className="text-micro text-ink-500">Updated <time dateTime={new Date(canvas.updated_at).toISOString()}>{new Date(canvas.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</time></p>
                       </div>
                     </div>
                   </a>
@@ -163,7 +163,7 @@ export function CanvasHistoryPage({ onNewCanvas }: { onNewCanvas: () => void }) 
                   <div className={`flex shrink-0 flex-wrap items-center gap-1 ${view === "grid" ? "mt-4 border-t border-ink-700 pt-3" : "border-t border-ink-700 pt-3 sm:border-0 sm:pt-0"}`}>
                     <a href={href} aria-label={`Edit canvas ${canvas.title}`} className="btn-ghost inline-flex items-center gap-1.5 !px-2 !py-2 !text-xs"><NoteIcon className="h-3.5 w-3.5" /> Edit</a>
                     <button type="button" aria-label={`Rename canvas ${canvas.title}`} className="btn-ghost inline-flex items-center gap-1.5 !px-2 !py-2 !text-xs" disabled={!!busy} onClick={() => { setRenaming(canvas.id); setDraft(canvas.title); setMessage(null); }}>Rename</button>
-                    <button type="button" aria-label={`Delete canvas ${canvas.title}`} className="btn-ghost inline-flex items-center gap-1.5 !px-2 !py-2 !text-xs hover:!text-red-400" disabled={!!busy} onClick={() => void deleteCanvas(canvas)}><TrashIcon className="h-3.5 w-3.5" /> {busy?.id === canvas.id && busy.kind === "delete" ? "Deleting…" : "Delete"}</button>
+                    <button type="button" aria-label={`Delete canvas ${canvas.title}`} className="btn-ghost inline-flex items-center gap-1.5 !px-2 !py-2 !text-xs hover:!text-danger-400" disabled={!!busy} onClick={() => void deleteCanvas(canvas)}><TrashIcon className="h-3.5 w-3.5" /> {busy?.id === canvas.id && busy.kind === "delete" ? "Deleting…" : "Delete"}</button>
                   </div>
                 )}
               </article>

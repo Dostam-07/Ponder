@@ -42,7 +42,7 @@ export interface PendingAsk {
 
 /**
  * Returns the queued question only when `canvasId` is the canvas it was created for.
- * Any other canvas (history click, deep link, refresh) gets `null` — no stale consumption.
+ * Any other canvas (history click, deep link, refresh) gets `null` - no stale consumption.
  */
 export function pendingAskFor(pending: PendingAsk | null, canvasId: string): Omit<AskRequest, "canvas_id"> | null {
   return pending && pending.canvasId === canvasId ? pending.ask : null;

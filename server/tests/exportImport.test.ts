@@ -123,6 +123,10 @@ describe("shareable export/import round-trip (roadmap 7)", () => {
       summary: "",
       key_points: [],
       concepts: ["transistor", "diode"],
+      pages: [],
+      time_map: [],
+      indexed_at: null,
+      chunk_count: 0,
       created_at: now,
     });
   });
@@ -139,7 +143,7 @@ describe("shareable export/import round-trip (roadmap 7)", () => {
     }
   });
 
-  it("exports the full workspace as v2 JSON (map, links, cards, materials)", async () => {
+  it("exports the full workspace as v3 JSON (map, links, cards, materials, boards)", async () => {
     const r = await fetch(`${appA.base}/api/export`);
     expect(r.status).toBe(200);
     const ex = (await r.json()) as {
@@ -147,8 +151,10 @@ describe("shareable export/import round-trip (roadmap 7)", () => {
       canvases: { canvas: { id: string }; nodes: unknown[]; maps: unknown; links: { source: string }[] }[];
       cards: { concept: string }[];
       materials: { title: string; content: string }[];
+      boards: { canvas_id: string; entries: unknown[] }[];
     };
-    expect(ex.version).toBe(2);
+    expect(ex.version).toBe(3);
+    expect(Array.isArray(ex.boards)).toBe(true);
     expect(ex.canvases).toHaveLength(1);
     expect(ex.canvases[0]!.nodes).toHaveLength(2);
     expect(ex.canvases[0]!.maps).toBeTruthy(); // the learning map is included

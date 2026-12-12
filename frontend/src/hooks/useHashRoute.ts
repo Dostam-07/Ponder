@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  */
 export type Route =
   | { page: "canvas"; canvasId: string }
-  | { page: "home" | "canvases" | "review" | "library" | "graph" | "explore" | "settings" };
+  | { page: "home" | "canvases" | "review" | "library" | "graph" | "explore" | "progress" | "settings" };
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, "");
@@ -19,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (h === "library") return { page: "library" };
   if (h === "graph") return { page: "graph" };
   if (h === "explore") return { page: "explore" };
+  if (h === "progress") return { page: "progress" };
   if (h === "settings") return { page: "settings" };
   return { page: "home" };
 }

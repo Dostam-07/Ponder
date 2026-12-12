@@ -128,8 +128,8 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
           <div className="flex items-center gap-2">
             <PracticeIcon className="w-4 h-4 ponder-mark" aria-hidden="true" />
             <div>
-              <h3 className="text-sm font-medium text-fog-100">Practice: {title}</h3>
-              <p className="text-xs text-fog-400">Generated from what you just learned</p>
+              <h3 className="text-sm font-medium text-ink-100">Practice: {title}</h3>
+              <p className="text-xs text-ink-400">Generated from what you just learned</p>
             </div>
           </div>
           <button className="btn-ghost" onClick={onClose} aria-label="Close practice" title="Close">
@@ -141,15 +141,15 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
 
         {phase === "empty" && (
           <div className="text-center py-8">
-            <p className="text-sm text-fog-200">Nothing to practice yet.</p>
-            <p className="text-xs text-fog-400 mt-1.5">Finish asking about this topic first, then try again.</p>
+            <p className="text-sm text-ink-200">Nothing to practice yet.</p>
+            <p className="text-xs text-ink-400 mt-1.5">Finish asking about this topic first, then try again.</p>
           </div>
         )}
 
         {phase === "error" && (
           <div className="text-center py-8">
-            <p className="text-sm text-fog-200">Practice generation failed.</p>
-            <p className="text-xs text-fog-400 mt-1.5">{error}</p>
+            <p className="text-sm text-ink-200">Practice generation failed.</p>
+            <p className="text-xs text-ink-400 mt-1.5">{error}</p>
             <button className="btn-primary mt-4" onClick={load}>
               Try again
             </button>
@@ -158,11 +158,11 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
 
         {phase === "active" && ex && (
           <>
-            <p className="text-xs text-fog-400 mb-2">
+            <p className="text-xs text-ink-400 mb-2">
               Exercise {idx + 1} of {exercises.length} · {ex.type.replace("_", " ")}
             </p>
 
-            <p className="text-sm text-fog-100 mb-3">{ex.question}</p>
+            <p className="text-sm text-ink-100 mb-3">{ex.question}</p>
 
             {/* ---- response inputs per type ---- */}
             {result === null && (
@@ -176,7 +176,7 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
                         aria-checked={response === i}
                         onClick={() => setResponse(i)}
                         className={`w-full text-left text-sm rounded-lg px-3 py-2 border transition-colors ${
-                          response === i ? "border-spark-500 bg-spark-500/10 text-fog-100" : "border-ink-700 text-fog-300 hover:border-ink-600"
+                          response === i ? "border-spark-500 bg-spark-500/10 text-ink-100" : "border-ink-700 text-ink-300 hover:border-ink-600"
                         }`}
                       >
                         {opt}
@@ -219,7 +219,7 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
                     {shuffledSteps.map((step, i) => (
                       <div key={i} className="flex items-center gap-2">
                         <select
-                          className="bg-ink-800 border border-ink-600 rounded-lg text-xs text-fog-200 px-2 py-1.5"
+                          className="bg-ink-800 border border-ink-600 rounded-lg text-xs text-ink-200 px-2 py-1.5"
                           aria-label={`Position for step ${i + 1}`}
                           value={typeof (response as number[] | null)?.[i] === "number" ? (response as number[])[i] : ""}
                           onChange={(e) => {
@@ -229,7 +229,7 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
                           }}
                         >
                           <option value="" disabled>
-                            —
+                            -
                           </option>
                           {ex.steps.map((_, pos) => (
                             <option key={pos} value={pos}>
@@ -237,7 +237,7 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
                             </option>
                           ))}
                         </select>
-                        <span className="text-sm text-fog-300">{step}</span>
+                        <span className="text-sm text-ink-300">{step}</span>
                       </div>
                     ))}
                   </div>
@@ -254,12 +254,12 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
             {/* ---- graded feedback (spec §9: teach, don't just mark) ---- */}
             {result !== null && (
               <div>
-                <p className={`text-sm font-medium ${result.correct ? "text-emerald-400" : result.partial ? "text-star-500" : "text-red-400"}`}>
+                <p className={`text-sm font-medium ${result.correct ? "text-success-400" : result.partial ? "text-star-500" : "text-danger-400"}`}>
                   {result.correct ? "Correct" : result.partial ? "Partly right" : "Not quite"}
                 </p>
-                {(feedback || result.feedback) && <p className="text-sm text-fog-200 mt-1.5">{feedback || result.feedback}</p>}
-                <p className="text-xs text-fog-400 mt-2">
-                  <span className="font-medium text-fog-300">Model answer:</span>{" "}
+                {(feedback || result.feedback) && <p className="text-sm text-ink-200 mt-1.5">{feedback || result.feedback}</p>}
+                <p className="text-xs text-ink-400 mt-2">
+                  <span className="font-medium text-ink-300">Model answer:</span>{" "}
                   {ex.type === "multiple_choice" ? ex.options[ex.correct_index] : ex.type === "order_steps" ? ex.steps.join(" → ") : ex.answer}
                 </p>
 
@@ -271,10 +271,10 @@ export function PracticeSheet({ nodeId, title, onClose }: Props) {
                 )}
                 {reinforce && (
                   <div className="mt-3 border-l-2 border-spark-500/60 pl-3">
-                    <p className="text-xs font-semibold text-fog-100 uppercase tracking-wide">Simpler take</p>
-                    <p className="text-sm text-fog-200 mt-1">{reinforce.explanation}</p>
+                    <p className="text-xs font-semibold text-ink-100 uppercase tracking-wide">Simpler take</p>
+                    <p className="text-sm text-ink-200 mt-1">{reinforce.explanation}</p>
                     {reinforce.exercise && (
-                      <p className="text-xs text-fog-400 mt-2">
+                      <p className="text-xs text-ink-400 mt-2">
                         Fresh exercise available on your next practice round for this concept.
                       </p>
                     )}

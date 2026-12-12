@@ -68,7 +68,7 @@ export function PodcastPlayer({ asset, canvasId, onAsk }: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-ink-100 truncate">{asset.title || "Episode"}</p>
-        <a className="text-micro text-amber-400 hover:text-amber-300 shrink-0" href={api.mediaDownloadUrl(asset.id, canvasId)} download>
+        <a className="text-micro text-spark-400 hover:text-spark-300 shrink-0" href={api.mediaDownloadUrl(asset.id, canvasId)} download>
           Download MP3
         </a>
       </div>
@@ -102,7 +102,7 @@ export function PodcastPlayer({ asset, canvasId, onAsk }: Props) {
                 <li key={c.index}>
                   <button
                     className={`w-full text-left flex items-center gap-2 rounded px-2 py-1 text-micro transition-colors ${
-                      active ? "bg-amber-500/10 text-amber-300" : "text-ink-300 hover:bg-ink-800"
+                      active ? "bg-spark-500/10 text-spark-300" : "text-ink-300 hover:bg-ink-800"
                     }`}
                     onClick={() => seek(c.start_ms)}
                     title={`Jump to ${clock(c.start_ms)}`}
@@ -120,9 +120,20 @@ export function PodcastPlayer({ asset, canvasId, onAsk }: Props) {
       {transcript.length > 0 && (
         <section>
           <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="text-micro uppercase tracking-wider text-ink-400">Transcript</p>
+            <div className="flex items-center gap-3">
+              <p className="text-micro uppercase tracking-wider text-ink-400">Transcript</p>
+              {typeof asset.meta.caption_path === "string" && (
+                <a
+                  className="text-micro text-spark-400 hover:text-spark-300"
+                  href={api.captionsUrl(asset.id, canvasId)}
+                  download
+                >
+                  Download .vtt
+                </a>
+              )}
+            </div>
             <button
-              className="text-micro text-amber-400 hover:text-amber-300 disabled:text-ink-600"
+              className="text-micro text-spark-400 hover:text-spark-300 disabled:text-ink-600"
               onClick={ask}
               disabled={!activeLine}
               title={playing ? "Ask about the line playing now" : "Ask about the selected line"}
@@ -136,7 +147,7 @@ export function PodcastPlayer({ asset, canvasId, onAsk }: Props) {
               return (
                 <li key={i}>
                   <button
-                    className={`w-full text-left rounded px-2 py-1.5 transition-colors ${active ? "bg-amber-500/10" : "hover:bg-ink-800"}`}
+                    className={`w-full text-left rounded px-2 py-1.5 transition-colors ${active ? "bg-spark-500/10" : "hover:bg-ink-800"}`}
                     onClick={() => seek(line.start_ms)}
                     aria-label={`Play from ${clock(line.start_ms)}: ${line.text.slice(0, 60)}`}
                   >

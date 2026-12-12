@@ -53,7 +53,7 @@ export function PathPanel({ open, onClose, onNodeAdded }: Props) {
     try {
       await api.startPathSection(pathId, sectionId);
       onNodeAdded();
-      onClose(); // the new node is streaming on the canvas — show it
+      onClose(); // the new node is streaming on the canvas - show it
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the section");
     } finally {
@@ -72,21 +72,21 @@ export function PathPanel({ open, onClose, onNodeAdded }: Props) {
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <RouteIcon className="w-4 h-4 ponder-mark" aria-hidden="true" />
-            <h2 className="text-sm font-medium text-fog-100">Learning path</h2>
+            <h2 className="text-sm font-medium text-ink-100">Learning path</h2>
           </div>
           <button className="btn-ghost" onClick={onClose} aria-label="Close learning path" title="Close">
             <CloseIcon />
           </button>
         </div>
 
-        {error && <p className="text-xs text-red-400 mb-3">{error}</p>}
+        {error && <p className="text-xs text-danger-400 mb-3">{error}</p>}
 
         {!data && !building && (
           <div className="text-center py-10">
             <RouteIcon className="w-8 h-8 ponder-mark mx-auto mb-3 opacity-60" aria-hidden="true" />
-            <p className="text-sm text-fog-200">Turn this canvas into a structured path.</p>
-            <p className="text-xs text-fog-400 mt-1.5 max-w-xs mx-auto">
-              Ponder builds a section-by-section route through your topic from what you've explored — each section becomes
+            <p className="text-sm text-ink-200">Turn this canvas into a structured path.</p>
+            <p className="text-xs text-ink-400 mt-1.5 max-w-xs mx-auto">
+              Ponder builds a section-by-section route through your topic from what you've explored - each section becomes
               a real lesson on the canvas.
             </p>
             <button className="btn-primary mt-4" onClick={() => void build()}>
@@ -99,8 +99,8 @@ export function PathPanel({ open, onClose, onNodeAdded }: Props) {
 
         {data && (
           <>
-            <h3 className="text-base font-semibold text-fog-100">{data.title}</h3>
-            {data.goal && <p className="text-xs text-fog-400 mt-1">{data.goal}</p>}
+            <h3 className="text-base font-semibold text-ink-100">{data.title}</h3>
+            {data.goal && <p className="text-xs text-ink-400 mt-1">{data.goal}</p>}
             <ol className="mt-4 space-y-2">
               {data.sections.map((s, i) => {
                 const node = s.node_id ? nodes[s.node_id] : undefined;
@@ -110,19 +110,19 @@ export function PathPanel({ open, onClose, onNodeAdded }: Props) {
                   <li key={s.id} className={`node-card p-3 ${started ? "" : "opacity-90"}`}>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0 ${
-                          complete ? "bg-emerald-500/20 text-emerald-400" : started ? "bg-spark-500/20 text-spark-400" : "bg-ink-700 text-fog-400"
+                        className={`w-5 h-5 rounded-full text-micro flex items-center justify-center shrink-0 ${
+                          complete ? "bg-success-500/20 text-success-400" : started ? "bg-spark-500/20 text-spark-400" : "bg-ink-700 text-ink-400"
                         }`}
                         aria-label={complete ? "Completed" : started ? "In progress" : "Not started"}
                       >
                         {complete ? <CheckIcon className="w-3 h-3" /> : i + 1}
                       </span>
-                      <span className="flex-1 text-sm text-fog-100 font-medium">{s.title}</span>
+                      <span className="flex-1 text-sm text-ink-100 font-medium">{s.title}</span>
                     </div>
                     <ul className="mt-1.5 ml-7 space-y-0.5">
                       {s.points.map((pt, j) => (
-                        <li key={j} className="text-xs text-fog-400 flex gap-1.5">
-                          <span className="text-fog-600 select-none">·</span>
+                        <li key={j} className="text-xs text-ink-400 flex gap-1.5">
+                          <span className="text-ink-600 select-none">·</span>
                           {pt}
                         </li>
                       ))}
@@ -136,8 +136,8 @@ export function PathPanel({ open, onClose, onNodeAdded }: Props) {
                         {startingId === s.id ? "Starting…" : "Start section"}
                       </button>
                     )}
-                    {started && !complete && <p className="text-[11px] text-spark-400 mt-1.5 ml-7">Lesson streaming on the canvas…</p>}
-                    {complete && <p className="text-[11px] text-emerald-400 mt-1.5 ml-7">Completed on the canvas</p>}
+                    {started && !complete && <p className="text-micro text-spark-400 mt-1.5 ml-7">Lesson streaming on the canvas…</p>}
+                    {complete && <p className="text-micro text-success-400 mt-1.5 ml-7">Completed on the canvas</p>}
                   </li>
                 );
               })}

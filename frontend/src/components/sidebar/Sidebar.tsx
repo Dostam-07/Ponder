@@ -13,6 +13,7 @@ import {
   CheckIcon,
   TrashIcon,
   GraphIcon,
+  TrendIcon,
   AtomIcon,
   CompassIcon,
   SearchIcon,
@@ -25,7 +26,7 @@ import {
   CalendarIcon,
 } from "../ui/Icons";
 
-type NavPage = "home" | "canvases" | "review" | "library" | "graph" | "explore" | "settings";
+type NavPage = "home" | "canvases" | "review" | "library" | "graph" | "explore" | "progress" | "settings";
 
 interface Props {
   activeCanvasId: string | null;
@@ -58,6 +59,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { page: "review", label: "Spaced review", Icon: CardsIcon },
       { page: "graph", label: "Knowledge graph", Icon: GraphIcon },
+      { page: "progress", label: "Progress", Icon: TrendIcon },
       { page: "explore", label: "Explore", Icon: CompassIcon },
     ],
   },

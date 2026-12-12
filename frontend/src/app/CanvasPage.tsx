@@ -30,11 +30,15 @@ import {
   MoreIcon,
   GraphIcon,
   MicIcon,
+  SparkleIcon,
+  KeyIcon,
   RefreshIcon,
 } from "../components/ui/Icons";
 import { ExamSheet } from "../components/practice/ExamSheet";
 import { PracticeSheet } from "../components/practice/PracticeSheet";
 import { SpokenRecallSession } from "../components/practice/SpokenRecallSession";
+import { AgentPanel } from "../components/agent/AgentPanel";
+import { BridgePanel } from "../components/bridge/BridgePanel";
 import { AITutorChat } from "../components/ask/AITutorChat";
 import { useHashRoute } from "../hooks/useHashRoute";
 import { useSpeechStore } from "../hooks/useSpeech";
@@ -57,6 +61,8 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
   const [boardOpen, setBoardOpen] = useState(false);
   const [graphOpen, setGraphOpen] = useState(false);
   const [recallSessionOpen, setRecallSessionOpen] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const [bridgeOpen, setBridgeOpen] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [coursesOpen, setCoursesOpen] = useState(false);
@@ -221,6 +227,12 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
                 <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setRecallSessionOpen(true); }}>
                   <span className="h-3.5 w-3.5 shrink-0"><MicIcon /></span> Recall out loud
                 </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setAgentOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><SparkleIcon /></span> Agent (with approval)
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setBridgeOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><KeyIcon /></span> Local agent bridge
+                </button>
                 <button className="node-menu-item" onClick={() => void playRecap()} disabled={!speech.supported || !audio.voiceResponses}>
                   <span className="h-3.5 w-3.5 shrink-0"><SpeakerIcon /></span>
                   {recapBusy ? "Preparing recap" : recapSpeaking ? "Stop recap" : "Hear a recap"}
@@ -272,6 +284,8 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
       <ArtifactsPanel open={artifactsOpen} onClose={() => setArtifactsOpen(false)} canvasId={canvasId} canvasTitle={canvasTitle} />
       <KnowledgeGraphPanel open={graphOpen} onClose={() => setGraphOpen(false)} />
       <SpokenRecallSession open={recallSessionOpen} onClose={() => setRecallSessionOpen(false)} />
+      <AgentPanel open={agentOpen} onClose={() => setAgentOpen(false)} />
+      <BridgePanel open={bridgeOpen} onClose={() => setBridgeOpen(false)} />
       <CoursePanel
         open={coursesOpen}
         onClose={() => setCoursesOpen(false)}

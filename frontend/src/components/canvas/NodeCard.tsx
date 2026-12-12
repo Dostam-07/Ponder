@@ -103,7 +103,7 @@ function CompactCard({ node }: { node: NodeEntity }) {
     ) : node.status === "failed" ? (
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger-400/90" />
     ) : (
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-spark-400" />
     );
   return (
     <div
@@ -412,7 +412,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
       {(["top", "left", "right"] as const).map((dir) => (
         <button
           key={dir}
-          className={`absolute z-10 w-6 h-6 rounded-full bg-ink-700 hover:bg-amber-500 text-ink-200 flex items-center justify-center transition-colors ${
+          className={`absolute z-10 w-6 h-6 rounded-full bg-ink-700 hover:bg-spark-500 text-ink-200 flex items-center justify-center transition-colors ${
             dir === "top" ? "-top-3 left-1/2 -translate-x-1/2" : dir === "left" ? "-left-3 top-1/2 -translate-y-1/2" : "-right-3 top-1/2 -translate-y-1/2"
           }`}
           onClick={() => onPlus(node, dir)}
@@ -431,7 +431,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
         <button className={`btn-ghost ${node.important ? "!text-star-500" : ""}`} title={node.important ? "Highlighted idea" : "Highlight as important"} aria-label="Highlight idea" aria-pressed={node.important} onClick={toggleImportant}>
           <StarIcon />
         </button>
-        <button className={`btn-ghost ${node.note ? "!text-amber-400" : ""}`} title={node.note ? "Edit your note" : "Add a note"} aria-label="Note" onClick={() => setNoteOpen((v) => !v)}>
+        <button className={`btn-ghost ${node.note ? "!text-spark-400" : ""}`} title={node.note ? "Edit your note" : "Add a note"} aria-label="Note" onClick={() => setNoteOpen((v) => !v)}>
           <NoteIcon />
         </button>
         <button className="btn-ghost" title={node.collapsed ? "Expand branch" : "Collapse branch"} aria-label={node.collapsed ? "Expand branch" : "Collapse branch"} onClick={() => onToggleCollapse(node)}>
@@ -498,7 +498,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
         </div>
       )}
       {!noteOpen && node.note && (
-        <p className="px-3 pt-2 text-xs text-ink-300 border-l-2 border-amber-500/50 ml-3 mr-3 mt-2 italic">{node.note}</p>
+        <p className="px-3 pt-2 text-xs text-ink-300 border-l-2 border-spark-500/50 ml-3 mr-3 mt-2 italic">{node.note}</p>
       )}
 
       {node.collapsed ? null : (
@@ -517,7 +517,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="w-1 h-1 rounded-full bg-amber-400 "
+                    className="w-1 h-1 rounded-full bg-spark-400 "
                     style={{ animationDelay: `${i * 200}ms` }}
                   />
                 ))}
@@ -551,7 +551,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
               <InlineExplanation text={node.answer_text} keyTerms={keyTerms} onExplain={chipClick} disabled={askBusy || node.status === "answering"} />
             )}
             {streaming && node.answer_text.length > 0 && (
-              <span className="inline-block w-0.5 h-[1em] align-middle bg-amber-400 ml-0.5" aria-hidden="true" />
+              <span className="inline-block w-0.5 h-[1em] align-middle bg-spark-400 ml-0.5" aria-hidden="true" />
             )}
             {/* complete but empty: honest technical error, not AI-faked filler (spec §14) */}
             {done && !hasAnswer && (
@@ -580,7 +580,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
               {whyTrail.map((t, i) => (
                 <span key={t.id} className="flex items-center gap-1">
                   {i > 0 && <span aria-hidden>→</span>}
-                  <span className={i === whyTrail.length - 1 ? "text-amber-400" : ""} title={t.q}>{t.title}</span>
+                  <span className={i === whyTrail.length - 1 ? "text-spark-400" : ""} title={t.q}>{t.title}</span>
                 </span>
               ))}
             </div>
@@ -594,7 +594,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
                 {(node.gaps ?? []).map((g) => (
                   <button
                     key={g.label}
-                    className="text-micro text-ink-300 border border-ink-600 hover:border-amber-500 hover:text-amber-400 rounded-full px-2 py-0.5 transition-colors"
+                    className="text-micro text-ink-300 border border-ink-600 hover:border-spark-500 hover:text-spark-400 rounded-full px-2 py-0.5 transition-colors"
                     title={`Learn the prerequisite first: ${g.question}`}
                     onClick={() => askMode("explain", g.question)}
                   >
@@ -639,7 +639,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
               <ul className="space-y-1">
                 {(node.sources ?? []).map((s, i) => (
                   <li key={i} className="text-micro text-ink-300 leading-snug">
-                    <span className="text-amber-400">·</span> <span className="font-medium text-ink-200">{s.title}</span> - {s.snippet.slice(0, 120)}
+                    <span className="text-spark-400">·</span> <span className="font-medium text-ink-200">{s.title}</span> - {s.snippet.slice(0, 120)}
                     {s.snippet.length > 120 ? "…" : ""}
                   </li>
                 ))}
@@ -655,7 +655,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
               <MiniAction icon={<CardIcon />} label="Save card" title="Turn this into a Knowledge Card for review" onClick={() => void makeCard()} />
               <Popover
                 trigger={(props) => (
-                  <button {...props} className="flex items-center gap-1 text-micro text-ink-400 hover:text-amber-400 border border-transparent hover:border-ink-600 rounded-md px-1.5 py-1 transition-colors" title="More ways to think about this" aria-label="More thinking modes">
+                  <button {...props} className="flex items-center gap-1 text-micro text-ink-400 hover:text-spark-400 border border-transparent hover:border-ink-600 rounded-md px-1.5 py-1 transition-colors" title="More ways to think about this" aria-label="More thinking modes">
                     <span className="w-3 h-3"><MoreIcon /></span>
                     More
                   </button>
@@ -669,7 +669,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
                   {MODE_ACTIONS.map((m) => (
                     <button
                       key={m.mode}
-                      className="text-left text-xs text-ink-300 hover:text-amber-400 hover:bg-ink-700/50 rounded-md px-2 py-1.5 transition-colors"
+                      className="text-left text-xs text-ink-300 hover:text-spark-400 hover:bg-ink-700/50 rounded-md px-2 py-1.5 transition-colors"
                       title={m.hint}
                       onClick={() => askMode(m.mode, m.question(node.title || node.question, node.answer_text))}
                     >
@@ -716,7 +716,7 @@ const FullCard = memo(function FullCard({ data }: Props) {
               {node.suggested_followups.map((q, i) => (
                 <button
                   key={i}
-                  className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-caption text-ink-400 hover:bg-ink-700/40 hover:text-amber-400 transition-colors"
+                  className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-caption text-ink-400 hover:bg-ink-700/40 hover:text-spark-400 transition-colors"
                   onClick={() => suggestionClick(q)}
                   title={q}
                 >
@@ -765,7 +765,7 @@ function MiniAction({ icon, label, title, onClick, disabled }: { icon: React.Rea
   return (
     <button
       className={`flex items-center gap-1 text-micro border border-transparent rounded-md px-1.5 py-1 transition-colors ${
-        disabled ? "text-ink-500/60 cursor-not-allowed" : "text-ink-400 hover:text-amber-400 hover:border-ink-600"
+        disabled ? "text-ink-500/60 cursor-not-allowed" : "text-ink-400 hover:text-spark-400 hover:border-ink-600"
       }`}
       onClick={onClick}
       disabled={disabled}
@@ -788,7 +788,7 @@ function VisualSkeleton({ kind = "diagram" }: { kind?: "diagram" | "picture" }) 
   return (
     <div className="border-t border-ink-700 px-3 py-3" role="status" aria-live="polite" aria-label="Creating visual">
       <div className="flex items-center gap-2 mb-2">
-        <SparkleIcon className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+        <SparkleIcon className="w-3.5 h-3.5 text-spark-400" aria-hidden="true" />
         <span className="text-xs text-ink-400">{kind === "picture" ? "Creating picture…" : "Creating diagram…"}</span>
       </div>
       <div className="space-y-2" aria-hidden="true">

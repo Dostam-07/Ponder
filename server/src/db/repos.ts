@@ -209,26 +209,38 @@ export class NodeRepo {
     return doomed;
   }
 
-  /** Complete nodes whose review is due, oldest due first. */
-  listDue(now: number, limit = 100): NodeEntity[] {
+  /** Complete nodes whose review is due, oldest due first (one workspace). */
+  listDueInCanvas(canvasId: string, now: number, limit = 100): NodeEntity[] {
     return this.db
       .select()
       .from(nodes)
-      .where(and(lte(nodes.review_due_at, now), eq(nodes.status, "complete")))
+      .where(and(eq(nodes.canvas_id, canvasId), lte(nodes.review_due_at, now), eq(nodes.status, "complete")))
       .orderBy(nodes.review_due_at)
       .limit(limit)
       .all()
       .map(rowToNode);
+  }
+
+  /** Complete nodes due across every workspace — app-level counter only. */
+  countDue(now: number): number {
+    const r = this.db
+      .select({ n: sql<number>`COUNT(*)` })
+      .from(nodes)
+      .where(and(lte(nodes.review_due_at, now), eq(nodes.status, "complete")))
+      .get();
+    return r?.n ?? 0;
   }
 }
 
 export class LibraryRepo {
   constructor(private db: Db) {}
 
-  list(): LibraryItem[] {
+  /** Saved explanations in ONE workspace, newest first. */
+  list(canvasId: string): LibraryItem[] {
     return this.db
       .select()
       .from(libraryItems)
+      .where(eq(libraryItems.canvas_id, canvasId))
       .orderBy(desc(libraryItems.saved_at))
       .all()
       .map((r) => ({

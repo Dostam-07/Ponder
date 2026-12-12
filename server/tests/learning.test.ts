@@ -4,6 +4,7 @@ import { PracticeRepo, CardRepo } from "../src/db/learningRepos.js";
 import { StatsRepo } from "../src/db/stats.js";
 import { createDb } from "../src/db/client.js";
 import { runMigrations } from "../src/db/migrate.js";
+import { canvases } from "../src/db/schema.js";
 import type { PracticeAttempt, KnowledgeCard } from "@canvas-learn/shared";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,10 +14,13 @@ function makeDeps() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "canvas-learn-"));
   const { sqlite, db, close } = createDb(path.join(dir, "t.db"));
   runMigrations(sqlite);
+  const canvasId = crypto.randomUUID();
+  const now = Date.now();
+  db.insert(canvases).values({ id: canvasId, title: "Test workspace", created_at: now, updated_at: now }).run();
   const practice = new PracticeRepo(db);
   const cards = new CardRepo(db);
   const stats = new StatsRepo(db, practice, cards, () => 0);
-  return { practice, cards, stats, dir, close };
+  return { practice, cards, stats, canvasId, dir, close };
 }
 
 const mcExercise = {
@@ -52,8 +56,8 @@ describe("exercise schema", () => {
 
 describe("practice attempts + weak concepts", () => {
   it("stores attempts and aggregates misses by concept", () => {
-    const { practice, dir, close } = makeDeps();
-    const base = { canvas_id: null, node_id: null, exercise: freeExercise as unknown as PracticeAttempt["exercise"] };
+    const { practice, canvasId, dir, close } = makeDeps();
+    const base = { canvas_id: canvasId, node_id: null, exercise: freeExercise as unknown as PracticeAttempt["exercise"] };
     const mk = (concept: string, correct: boolean): PracticeAttempt => ({
       ...base,
       id: crypto.randomUUID(),
@@ -66,19 +70,19 @@ describe("practice attempts + weak concepts", () => {
     practice.insert(mk("condensation", false));
     practice.insert(mk("evaporation", false));
     practice.insert(mk("evaporation", true));
-    const weak = practice.weakConcepts();
+    const weak = practice.weakConcepts(canvasId);
     expect(weak[0]).toEqual({ concept: "condensation", misses: 2 });
     close();
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it("stats expose accuracy only after graded attempts exist", () => {
-    const { practice, stats, dir, close } = makeDeps();
-    expect(stats.learning().accuracy).toBeNull();
+    const { practice, stats, canvasId, dir, close } = makeDeps();
+    expect(stats.learning(canvasId).accuracy).toBeNull();
     const attempt: PracticeAttempt = {
       id: crypto.randomUUID(),
       node_id: null,
-      canvas_id: null,
+      canvas_id: canvasId,
       exercise: mcExercise,
       response: 1,
       correct: true,
@@ -86,7 +90,7 @@ describe("practice attempts + weak concepts", () => {
       created_at: Date.now(),
     };
     practice.insert(attempt);
-    const s = stats.learning();
+    const s = stats.learning(canvasId);
     expect(s.accuracy).toBe(100);
     expect(s.attempts_count).toBe(1);
     close();
@@ -96,11 +100,11 @@ describe("practice attempts + weak concepts", () => {
 
 describe("knowledge cards", () => {
   it("review spacing grows after correct answers and resets after misses", () => {
-    const { cards, dir, close } = makeDeps();
+    const { cards, canvasId, dir, close } = makeDeps();
     const card: KnowledgeCard = {
       id: crypto.randomUUID(),
       node_id: null,
-      canvas_id: null,
+      canvas_id: canvasId,
       concept: "Condensation",
       explanation: "Vapor becomes liquid when it cools.",
       example: "Dew on morning grass.",

@@ -4,7 +4,7 @@
  * Root cause of the "scrolling over text zooms the canvas" bug: React Flow
  * attaches a NATIVE wheel listener on the pane for zoom. That native listener
  * fires during bubbling before React's synthetic onWheel (delegated on the
- * root) can stopPropagation — so a React onWheel handler can NEVER win this
+ * root) can stopPropagation - so a React onWheel handler can NEVER win this
  * race. The only reliable isolation is a native listener on the scrollable
  * element itself, which stops the event before it reaches the pane.
  *

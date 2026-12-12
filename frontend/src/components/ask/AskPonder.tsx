@@ -5,7 +5,7 @@ import { VoiceInputButton } from "../ui/VoiceInputButton";
 export interface SelectionAnchor {
   /** Selected text, already trimmed. */
   text: string;
-  /** Viewport rect of the selection — used to position the panel without layout shift. */
+  /** Viewport rect of the selection - used to position the panel without layout shift. */
   rect: { top: number; bottom: number; left: number; right: number };
   /** Node whose content was selected (branch target when a canvas is open). */
   nodeId: string;
@@ -20,8 +20,8 @@ export interface AskOptions {
 
 const ACTIONS: { label: string; title: string; build: (quote: string) => string; mode?: AskOptions["mode"] }[] = [
   { label: "Explain this", title: "A clearer explanation of the selection", build: (q) => `Explain this: "${q}"` },
-  { label: "Why?", title: "The mechanism behind this — drill one level down", build: (q) => `Why is this true? Explain the mechanism behind: "${q}"` },
-  { label: "Challenge this", title: "Hidden assumptions and counterexamples", build: (q) => `Challenge this: "${q}" — surface hidden assumptions, missing evidence, and one alternative explanation`, mode: "challenge" },
+  { label: "Why?", title: "The mechanism behind this - drill one level down", build: (q) => `Why is this true? Explain the mechanism behind: "${q}"` },
+  { label: "Challenge this", title: "Hidden assumptions and counterexamples", build: (q) => `Challenge this: "${q}" - surface hidden assumptions, missing evidence, and one alternative explanation`, mode: "challenge" },
   { label: "Simplify this", title: "The same idea, much simpler", build: (q) => `Simplify this as much as possible: "${q}"` },
   { label: "Give me an example", title: "A concrete example", build: (q) => `Give me a concrete example of this: "${q}"` },
   { label: "Why does this matter?", title: "Why the idea matters", build: (q) => `Why does this matter? "${q}"` },
@@ -30,7 +30,7 @@ const ACTIONS: { label: string; title: string; build: (quote: string) => string;
   { label: "Go deeper", title: "One layer deeper", build: (q) => `Go deeper on this: "${q}"` },
 ];
 
-/** Explain-it-like styles (spec §17) — each becomes a real prompt directive. */
+/** Explain-it-like styles (spec §17) - each becomes a real prompt directive. */
 const LIKE_STYLES: { label: string; directive: string }[] = [
   { label: "Like I'm 12", directive: "explain like I'm 12 years old" },
   { label: "Analogy", directive: "explain using a vivid analogy" },
@@ -137,7 +137,7 @@ export function AskPonder({ anchor, onSubmit, onDismiss }: Props) {
       style={{ top: pos.top, left: pos.left, width: 340 }}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-medium text-fog-100 flex items-center gap-1.5">
+        <p className="text-sm font-medium text-ink-100 flex items-center gap-1.5">
           <SparkleIcon className="w-4 h-4 ponder-mark" aria-hidden="true" />
           Ask Ponder
         </p>
@@ -146,9 +146,9 @@ export function AskPonder({ anchor, onSubmit, onDismiss }: Props) {
         </button>
       </div>
 
-      <blockquote className="mt-2 text-xs text-fog-300 border-l-2 border-ink-600 pl-2 line-clamp-3">“{quote}”</blockquote>
+      <blockquote className="mt-2 text-xs text-ink-300 border-l-2 border-ink-600 pl-2 line-clamp-3">“{quote}”</blockquote>
 
-      <p className="text-xs text-fog-400 mt-2">What would you like to know about this?</p>
+      <p className="text-xs text-ink-400 mt-2">What would you like to know about this?</p>
 
       <form
         className="mt-1.5 flex items-center gap-1.5"
@@ -178,7 +178,7 @@ export function AskPonder({ anchor, onSubmit, onDismiss }: Props) {
         {ACTIONS.map((a) => (
           <button
             key={a.label}
-            className="text-xs text-fog-300 border border-ink-700 hover:border-spark-500 hover:text-fog-100 rounded-full px-2 py-0.5 transition-colors"
+            className="text-xs text-ink-300 border border-ink-700 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
             onClick={() => submit(a.build(anchor.text), a.mode ? { mode: a.mode } : undefined)}
             title={a.title}
           >
@@ -187,23 +187,23 @@ export function AskPonder({ anchor, onSubmit, onDismiss }: Props) {
         ))}
         {/* compare prefill (spec §16) */}
         <button
-          className="text-xs text-fog-300 border border-ink-700 hover:border-spark-500 hover:text-fog-100 rounded-full px-2 py-0.5 transition-colors"
+          className="text-xs text-ink-300 border border-ink-700 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
           onClick={() => {
             setQuestion(`Compare this with `);
             inputRef.current?.focus();
           }}
-          title="Compare the selection with another idea — type the other idea and ask"
+          title="Compare the selection with another idea - type the other idea and ask"
         >
           Compare this with…
         </button>
       </div>
 
-      {/* explain-it-like styles (spec §17) — real prompt directives for this ask */}
+      {/* explain-it-like styles (spec §17) - real prompt directives for this ask */}
       <div className="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-ink-700/70">
         {LIKE_STYLES.map((s) => (
           <button
             key={s.label}
-            className="text-[11px] text-fog-400 hover:text-spark-400 rounded-full px-1.5 py-0.5 hover:bg-ink-700 transition-colors"
+            className="text-micro text-ink-400 hover:text-spark-400 rounded-full px-1.5 py-0.5 hover:bg-ink-700 transition-colors"
             onClick={() =>
               submit(
                 question.trim() || `Explain this: "${anchor.text}"`,
@@ -217,12 +217,12 @@ export function AskPonder({ anchor, onSubmit, onDismiss }: Props) {
         ))}
       </div>
 
-      {/* plain quick questions kept minimal — the actions above cover most intents */}
+      {/* plain quick questions kept minimal - the actions above cover most intents */}
       <div className="flex flex-wrap gap-1.5 mt-2">
         {QUICK_QUESTIONS.filter((q) => q === "How does this connect to what I was reading?").map((q) => (
           <button
             key={q}
-            className="text-xs text-fog-300 border border-ink-700 hover:border-spark-500 hover:text-fog-100 rounded-full px-2 py-0.5 transition-colors"
+            className="text-xs text-ink-300 border border-ink-700 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
             onClick={() => submit(q)}
             title={`Ask Ponder: ${q}`}
           >

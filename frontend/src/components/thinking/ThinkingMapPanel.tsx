@@ -24,7 +24,7 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
   const [startingId, setStartingId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  // Live store data — updates when a branch is started or the graph refetches.
+  // Live store data - updates when a branch is started or the graph refetches.
   const map = storeMap;
 
   const build = async () => {
@@ -50,7 +50,7 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
     try {
       await api.startMapBranch(map.id, branchId);
       onNodeAdded();
-      onClose(); // the new node is streaming on the canvas — show it
+      onClose(); // the new node is streaming on the canvas - show it
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the branch");
     } finally {
@@ -67,21 +67,21 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <MapIcon className="w-4 h-4 ponder-mark" aria-hidden="true" />
-            <h2 className="text-sm font-medium text-fog-100">Thinking map</h2>
+            <h2 className="text-sm font-medium text-ink-100">Thinking map</h2>
           </div>
           <button className="btn-ghost" onClick={onClose} aria-label="Close thinking map" title="Close">
             <CloseIcon />
           </button>
         </div>
 
-        {error && <p className="text-xs text-red-400 mb-3">{error}</p>}
+        {error && <p className="text-xs text-danger-400 mb-3">{error}</p>}
 
         {!map && !building && (
           <div className="text-center py-10">
             <MapIcon className="w-8 h-8 ponder-mark mx-auto mb-3 opacity-60" aria-hidden="true" />
-            <p className="text-sm text-fog-200">Map the question space.</p>
-            <p className="text-xs text-fog-400 mt-1.5 max-w-xs mx-auto">
-              Ponder decomposes what you've explored into the facets a careful thinker would examine — causes, evidence,
+            <p className="text-sm text-ink-200">Map the question space.</p>
+            <p className="text-xs text-ink-400 mt-1.5 max-w-xs mx-auto">
+              Ponder decomposes what you've explored into the facets a careful thinker would examine - causes, evidence,
               counterpoints, open questions. Click any branch to explore it for real.
             </p>
             <button className="btn-primary mt-4" onClick={() => void build()}>
@@ -94,8 +94,8 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
 
         {map && (
           <>
-            <h3 className="text-base font-semibold text-fog-100">{map.title}</h3>
-            {map.rationale && <p className="text-xs text-fog-400 mt-1">{map.rationale}</p>}
+            <h3 className="text-base font-semibold text-ink-100">{map.title}</h3>
+            {map.rationale && <p className="text-xs text-ink-400 mt-1">{map.rationale}</p>}
             <ul className="mt-4 space-y-2">
               {map.branches.map((b) => {
                 const node = b.node_id ? nodes[b.node_id] : undefined;
@@ -105,17 +105,17 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
                   <li key={b.id} className="node-card p-3">
                     <div className="flex items-start gap-2.5">
                       <span
-                        className={`mt-0.5 w-5 h-5 shrink-0 rounded-full text-[10px] flex items-center justify-center ${
-                          complete ? "bg-emerald-500/20 text-emerald-400" : started ? "bg-spark-500/20 text-spark-400" : "bg-ink-700 text-fog-400"
+                        className={`mt-0.5 w-5 h-5 shrink-0 rounded-full text-micro flex items-center justify-center ${
+                          complete ? "bg-success-500/20 text-success-400" : started ? "bg-spark-500/20 text-spark-400" : "bg-ink-700 text-ink-400"
                         }`}
                         aria-label={complete ? "Explored" : started ? "In progress" : "Not explored"}
                       >
-                        {complete ? "✓" : started ? "…" : "·"}
+                        {complete ? "Done" : started ? "…" : "·"}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm text-fog-100">{b.label}</p>
-                        <p className="text-xs text-fog-400 mt-0.5">{b.question}</p>
-                        {started && !complete && <p className="text-[11px] text-spark-400 mt-1">Answering on the canvas…</p>}
+                        <p className="text-sm text-ink-100">{b.label}</p>
+                        <p className="text-xs text-ink-400 mt-0.5">{b.question}</p>
+                        {started && !complete && <p className="text-micro text-spark-400 mt-1">Answering on the canvas…</p>}
                       </div>
                       {!started && (
                         <button
@@ -132,7 +132,7 @@ export function ThinkingMapPanel({ open, onClose, onNodeAdded }: Props) {
               })}
             </ul>
             <button
-              className="text-xs text-fog-400 hover:text-spark-400 mt-4 transition-colors"
+              className="text-xs text-ink-400 hover:text-spark-400 mt-4 transition-colors"
               onClick={() => void build()}
               disabled={building}
             >

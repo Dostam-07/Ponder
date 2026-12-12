@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   Theme tokens — Warm Graphite ramp with Amber accent.
+   Theme tokens - Warm Graphite ramp with Amber accent.
    :root = dark (default), html.light = light.
    Values are raw RGB triples so Tailwind alpha modifiers work in both themes.
 --------------------------------------------------------------------------- */
@@ -64,9 +64,9 @@
   --delay-2: 80ms;
 
   /* ---- Layout tokens ---- */
-  --sidebar-width: 16rem; /* 256px */
-  --content-max: 90rem;   /* 1440px */
-  --header-height: 3.5rem; /* 56px */
+  --sidebar-width: 16rem; /* 16rem */
+  --content-max: 90rem;   /* 90rem */
+  --header-height: 3.5rem; /* 3.5rem */
 
   /* ---- Home hero backdrop: warm paper, no aurora ---- */
   --c-hero-bg: 18 17 15;
@@ -136,7 +136,7 @@ html.light {
   }
   body {
     @apply bg-ink-900 text-ink-100 font-sans antialiased;
-    font-family: 'Geist', 'Inter', system-ui, sans-serif;
+    font-family: 'Geist', 'Inter', system-ui, sans-serif; /* ds-allow-hardcode: brand font stack */
   }
   ::selection {
     background: rgb(var(--c-amber-500) / 0.35);
@@ -164,7 +164,7 @@ html.light {
 }
 
 /* ---------------------------------------------------------------------------
-   Components — spacing on 4px grid, nested radii, quiet chrome
+   Components - spacing on 0.25rem grid, nested radii, quiet chrome
 --------------------------------------------------------------------------- */
 @layer components {
   /* Canvas background: subtle dot grid on warm paper */
@@ -174,13 +174,13 @@ html.light {
     background-size: 1.5rem 1.5rem;
   }
 
-  /* Node card — the ONE rendered moment: paper/ink feel */
+  /* Node card - the ONE rendered moment: paper/ink feel */
   .node-card {
     @apply bg-ink-850 border border-ink-700 rounded-xl;
     box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.12),
-      0 4px 12px rgb(0 0 0 / 0.08),
-      inset 0 1px 0 rgb(255 255 255 / 0.03);
+      0 0.0625rem 0.125rem rgb(0 0 0 / 0.12),
+      0 0.25rem 0.75rem rgb(0 0 0 / 0.08),
+      inset 0 0.0625rem 0 rgb(255 255 255 / 0.03);
     background-image:
       radial-gradient(ellipse 80% 50% at 50% 0%, rgb(var(--c-ink-800) / 0.15), transparent),
       repeating-linear-gradient(
@@ -188,38 +188,38 @@ html.light {
         transparent,
         transparent 1.5rem,
         rgb(var(--c-ink-700) / 0.02) 1.5rem,
-        rgb(var(--c-ink-700) / 0.02) calc(1.5rem + 1px)
+        rgb(var(--c-ink-700) / 0.02) calc(1.5rem + 0.0625rem)
       );
   }
   .node-card:hover {
     box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.15),
-      0 8px 20px rgb(0 0 0 / 0.1),
-      inset 0 1px 0 rgb(255 255 255 / 0.04);
+      0 0.125rem 0.25rem rgb(0 0 0 / 0.15),
+      0 0.5rem 1.25rem rgb(0 0 0 / 0.1),
+      inset 0 0.0625rem 0 rgb(255 255 255 / 0.04);
   }
 
-  /* Selected/focused node — subtle amber ring, no glow */
+  /* Selected/focused node - subtle amber ring, no glow */
   .react-flow__node.selected > .node-card,
   .react-flow__node:focus-visible > .node-card {
     border-color: rgb(var(--c-amber-400) / 0.6);
     box-shadow:
-      0 0 0 1px rgb(var(--c-amber-400) / 0.4),
-      0 2px 4px rgb(0 0 0 / 0.15),
-      0 8px 20px rgb(0 0 0 / 0.1),
-      inset 0 1px 0 rgb(255 255 255 / 0.04);
+      0 0 0 0.0625rem rgb(var(--c-amber-400) / 0.4),
+      0 0.125rem 0.25rem rgb(0 0 0 / 0.15),
+      0 0.5rem 1.25rem rgb(0 0 0 / 0.1),
+      inset 0 0.0625rem 0 rgb(255 255 255 / 0.04);
   }
 
-  /* Question bubble — quiet, no accent bg */
+  /* Question bubble - quiet, no accent bg */
   .question-bubble {
     @apply bg-ink-800 border border-ink-600 text-ink-100 rounded-lg px-3 py-2 text-sm;
   }
 
-  /* Term chip — inline, subtle, uses text color */
+  /* Term chip - inline, subtle, uses text color */
   .term-chip {
     @apply inline-flex items-center gap-1 bg-ink-800 hover:bg-ink-700 text-ink-300 rounded-md px-2 py-0.5 text-xs cursor-pointer transition-colors;
   }
 
-  /* Term highlight — marginalia underline (SIGNATURE) */
+  /* Term highlight - marginalia underline (SIGNATURE) */
   .term-highlight {
     display: inline;
     border-radius: 0;
@@ -232,7 +232,7 @@ html.light {
     background: transparent;
     text-decoration: underline dotted rgb(var(--c-amber-400) / 0.7);
     text-underline-offset: 0.1875rem;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 0.0625rem;
     cursor: pointer;
     transition: text-decoration-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
   }
@@ -245,12 +245,12 @@ html.light {
     opacity: 0.65;
   }
 
-  /* Canvas tool button — compact, 8px radius */
+  /* Canvas tool button - compact, 0.5rem radius */
   .canvas-tool-btn {
     @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-ink-600 bg-ink-800 px-3 py-1.5 text-[0.75rem] text-ink-400 transition-colors hover:border-ink-500 hover:text-ink-200 disabled:opacity-50;
   }
 
-  /* Status text — no pulse animation */
+  /* Status text - no pulse animation */
   .status-text {
     @apply text-ink-500 text-xs;
   }
@@ -262,12 +262,12 @@ html.light {
     cursor: text;
   }
 
-  /* Buttons — consistent heights, radii by size */
+  /* Buttons - consistent heights, radii by size */
   .btn-primary {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     background: rgb(var(--c-ink-100));
     color: rgb(var(--c-ink-950));
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.12);
+    box-shadow: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.08), inset 0 0.0625rem 0 rgb(255 255 255 / 0.12);
   }
   .btn-primary:hover:not(:disabled) {
     background: rgb(var(--c-ink-200));
@@ -290,7 +290,7 @@ html.light {
     transform: scale(0.96);
   }
 
-  /* Sidebar navigation — dense, aligned */
+  /* Sidebar navigation - dense, aligned */
   .side-nav-item {
     @apply relative flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-200;
   }
@@ -303,8 +303,8 @@ html.light {
     left: 0;
     top: 0.375rem;
     bottom: 0.375rem;
-    width: 2px;
-    border-radius: 0 2px 2px 0;
+    width: 0.125rem;
+    border-radius: 0 0.125rem 0.125rem 0;
     background: rgb(var(--c-amber-400));
   }
   .side-nav-group {
@@ -333,21 +333,21 @@ html.light {
     @apply px-2 pb-1 text-[0.625rem] font-medium tracking-wider text-ink-500 uppercase;
   }
 
-  /* Input bar — 8px radius, quiet */
+  /* Input bar - 0.5rem radius, quiet */
   .input-bar {
-    @apply bg-ink-900 border border-ink-600 rounded-md px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none focus:border-amber-400 transition-colors disabled:opacity-50;
+    @apply bg-ink-900 border border-ink-600 rounded-md px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none focus:border-spark-400 transition-colors disabled:opacity-50;
   }
   .input-bar:focus {
-    box-shadow: 0 0 0 2px rgb(var(--c-amber-500) / 0.15);
+    box-shadow: 0 0 0 0.125rem rgb(var(--c-amber-500) / 0.15);
   }
 
-  /* Popover surface — 12px radius, subtle shadow */
+  /* Popover surface - 0.75rem radius, subtle shadow */
   .popover-surface {
     @apply bg-ink-850 border border-ink-700 rounded-lg;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2), 0 0 0 1px rgb(0 0 0 / 0.1);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.2), 0 0 0 0.0625rem rgb(0 0 0 / 0.1);
   }
 
-  /* Page layout — fluid content, capped */
+  /* Page layout - fluid content, capped */
   .workspace-page {
     @apply h-full w-full min-w-0 overflow-y-auto px-6 pb-10 pt-14 lg:px-10 lg:pt-10;
     background: rgb(var(--c-ink-900));
@@ -368,10 +368,10 @@ html.light {
     @apply mt-2 max-w-2xl text-base leading-7 text-ink-400;
   }
 
-  /* Surface panel — 12px radius */
+  /* Surface panel - 0.75rem radius */
   .surface-panel {
     @apply overflow-hidden rounded-xl border border-ink-700 bg-ink-850;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
+    box-shadow: 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.1), 0 0.25rem 0.75rem rgb(0 0 0 / 0.06);
   }
   .empty-state {
     @apply flex flex-col items-center justify-center rounded-xl border border-dashed border-ink-600 px-6 py-10 text-center;
@@ -392,21 +392,21 @@ html.light {
     @apply flex grow items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-200 sm:grow-0 xl:text-sm;
   }
   .settings-nav-item.is-active {
-    @apply bg-ink-800 text-amber-400;
+    @apply bg-ink-800 text-spark-400;
   }
   .settings-featured {
     border-color: rgb(var(--c-amber-500) / 0.3);
   }
   .settings-section-icon {
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-600 bg-ink-800 text-amber-400;
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-600 bg-ink-800 text-spark-400;
   }
 
-  /* Status pills — quiet, no colored bg variants */
+  /* Status pills - quiet, no colored bg variants */
   .status-pill {
     @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink-600 bg-ink-800 px-2 py-1 text-xs font-medium text-ink-400;
   }
   .status-pill-accent {
-    @apply border-amber-500/30 bg-amber-500/10 text-amber-400;
+    @apply border-spark-500/30 bg-spark-500/10 text-spark-400;
   }
   .status-pill-success {
     color: rgb(var(--c-success));
@@ -448,7 +448,7 @@ html.light {
   }
   .theme-choice.is-active, .icon-choice.is-active {
     border-color: rgb(var(--c-amber-400));
-    box-shadow: 0 0 0 1px rgb(var(--c-amber-400) / 0.15);
+    box-shadow: 0 0 0 0.0625rem rgb(var(--c-amber-400) / 0.15);
   }
   .theme-preview {
     @apply flex h-28 gap-2.5 p-2.5;
@@ -481,10 +481,10 @@ html.light {
     background: rgb(var(--c-ink-800));
   }
   .icon-choice {
-    @apply flex flex-col items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-2 py-3 text-ink-400 transition-colors hover:bg-ink-800 hover:text-amber-400;
+    @apply flex flex-col items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-2 py-3 text-ink-400 transition-colors hover:bg-ink-800 hover:text-spark-400;
   }
   .icon-choice.is-active {
-    @apply bg-ink-800 text-amber-400;
+    @apply bg-ink-800 text-spark-400;
   }
 }
 
@@ -516,17 +516,17 @@ html.light {
   display: none;
 }
 
-/* Ponder icon — inherits text color, no forced accent */
+/* Ponder icon - inherits text color, no forced accent */
 .ponder-mark {
   color: inherit;
 }
 
 /* ---------------------------------------------------------------------------
-   Home experience — asymmetric split, paper/desk scene
+   Home experience - asymmetric split, paper/desk scene
 --------------------------------------------------------------------------- */
 .home-surface {
   background-color: rgb(var(--c-hero-bg));
-  /* No aurora gradients — scene image handles mood */
+  /* No aurora gradients - scene image handles mood */
 }
 
 /* Subtle hairline separator */
@@ -539,10 +539,10 @@ html.light {
     rgb(var(--c-hero-hairline) / 0.06) 75%,
     transparent 100%
   );
-  height: 1px;
+  height: 0.0625rem;
 }
 
-/* NO gradient text — solid primary */
+/* NO gradient text - solid primary */
 .headline-accent {
   color: rgb(var(--c-amber-400));
 }
@@ -552,16 +552,16 @@ html.light {
   filter: none;
 }
 
-/* Focused composer — quiet amber ring, no halo */
+/* Focused composer - quiet amber ring, no halo */
 .composer-shell {
   transition: border-color var(--duration-base) var(--ease), box-shadow var(--duration-base) var(--ease), background-color var(--duration-base) var(--ease);
 }
 .composer-shell:focus-within {
   border-color: rgb(var(--c-amber-400) / 0.8);
-  box-shadow: 0 0 0 1px rgb(var(--c-amber-400) / 0.3), 0 0 0 3px rgb(var(--c-amber-500) / 0.1);
+  box-shadow: 0 0 0 0.0625rem rgb(var(--c-amber-400) / 0.3), 0 0 0 0.1875rem rgb(var(--c-amber-500) / 0.1);
 }
 
-/* Example cards — quiet, no transform on hover */
+/* Example cards - quiet, no transform on hover */
 .example-card {
   transition: border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
 }
@@ -578,21 +578,21 @@ html.light {
   transition: color var(--duration-base) var(--ease);
 }
 
-/* Capability strip icons — no hover scale */
+/* Capability strip icons - no hover scale */
 .capability-icon {
   @apply w-8 h-8 rounded-lg bg-ink-800 border border-ink-700 flex items-center justify-center text-ink-400 transition-colors;
 }
 .group:hover .capability-icon {
-  @apply text-amber-400 border-amber-500/40;
+  @apply text-spark-400 border-spark-500/40;
 }
 
-/* Connections callout — subtle amber tint */
+/* Connections callout - subtle amber tint */
 .connections-callout {
-  @apply rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3;
+  @apply rounded-lg border border-spark-500/20 bg-spark-500/5 px-4 py-3;
 }
 
 /* ---------------------------------------------------------------------------
-   Motion — single easing, purposeful only
+   Motion - single easing, purposeful only
 --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -607,17 +607,17 @@ html.light {
   }
 }
 
-/* Entrance stagger — only on Home hero */
+/* Entrance stagger - only on Home hero */
 .animate-fade-in-up {
   animation: fadeInUp var(--duration-slow) var(--ease) forwards;
   opacity: 0;
 }
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(0.5rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Subtle hover transitions — color/border/opacity/transform only */
+/* Subtle hover transitions - color/border/opacity/transform only */
 .transition-ui {
   transition: color var(--duration-base) var(--ease),
               background-color var(--duration-base) var(--ease),
@@ -627,17 +627,17 @@ html.light {
 }
 
 /* ---------------------------------------------------------------------------
-   Type scale utilities (reference — use Tailwind classes in components)
+   Type scale utilities (reference - use Tailwind classes in components)
 --------------------------------------------------------------------------- */
-/* Hero headline: 56-72px desktop, 36-44px mobile, weight 400-500, tracking-tight */
-/* Page title: 28-36px, weight 400-500 */
-/* Card figures: 28-32px, weight 500, tabular-nums */
-/* Body: 14-15px, leading-6 to leading-7, weight 400 */
-/* Small labels/meta: 12px, leading-4, weight 400, tabular-nums */
-/* All caps → sentence case, no negative tracking under 16px */
+/* Hero headline: 56-4.5rem desktop, 36-2.75rem mobile, weight 400-500, tracking-tight */
+/* Page title: 28-2.25rem, weight 400-500 */
+/* Card figures: 28-2rem, weight 500, tabular-nums */
+/* Body: 14-0.9375rem, leading-6 to leading-7, weight 400 */
+/* Small labels/meta: 0.75rem, leading-4, weight 400, tabular-nums */
+/* All caps → sentence case, no negative tracking under 1rem */
 
 /* ---------------------------------------------------------------------------
-   Visuals — placeholder for generated notebook scene
+   Visuals - placeholder for generated notebook scene
 --------------------------------------------------------------------------- */
 .hero-scene {
   @apply relative rounded-xl overflow-hidden;

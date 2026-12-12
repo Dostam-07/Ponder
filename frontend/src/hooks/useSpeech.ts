@@ -4,14 +4,14 @@ import { sanitizeForSpeech } from "../lib/speech";
 /**
  * Shared voice-output state. ONE utterance app-wide: starting a new speak() cancels
  * the previous one, pause/resume/stop are real, and volume/rate are read from prefs
- * by the caller. Backed by window.speechSynthesis — real browser audio, no fakery.
+ * by the caller. Backed by window.speechSynthesis - real browser audio, no fakery.
  */
 
 interface SpeechState {
   supported: boolean;
   /** "idle" | "speaking" | "paused" */
   state: "idle" | "speaking" | "paused";
-  /** Id of the content currently being spoken (e.g. node id) — used for per-node button state. */
+  /** Id of the content currently being spoken (e.g. node id) - used for per-node button state. */
   activeId: string | null;
   speak: (opts: { id: string; text: string; volume: number; rate: number }) => void;
   pause: () => void;

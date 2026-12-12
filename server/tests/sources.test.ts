@@ -12,6 +12,7 @@ import { runMigrations } from "../src/db/migrate.js";
 import { createApp } from "../src/app.js";
 import { NodeRepo } from "../src/db/repos.js";
 import { MaterialRepo } from "../src/db/learningRepos.js";
+import { canvases } from "../src/db/schema.js";
 import { FsrsScheduler } from "../src/review/fsrs.js";
 import type { AskEvent, NodeEntity, AskRequest, SourceMaterial } from "@canvas-learn/shared";
 import { sql } from "drizzle-orm";
@@ -262,10 +263,11 @@ describe("source workspace routes", () => {
   });
 
   it("uploads a real PDF and extracts its text", async () => {
+    const cid = await canvasId();
     const r = await fetch(`${url}/api/materials/upload`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filename: "bio.pdf", content_base64: makePdf(PDF_CONTENT).toString("base64") }),
+      body: JSON.stringify({ filename: "bio.pdf", content_base64: makePdf(PDF_CONTENT).toString("base64"), canvas_id: cid }),
     });
     expect(r.status).toBe(201);
     const m = (await r.json()) as SourceMaterial;
@@ -275,16 +277,17 @@ describe("source workspace routes", () => {
   });
 
   it("rejects unsupported extensions and unreadable PDFs with clear errors", async () => {
+    const cid = await canvasId();
     const exe = await fetch(`${url}/api/materials/upload`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filename: "virus.exe", content_base64: Buffer.from("MZ...").toString("base64") }),
+      body: JSON.stringify({ filename: "virus.exe", content_base64: Buffer.from("MZ...").toString("base64"), canvas_id: cid }),
     });
     expect(exe.status).toBe(400);
     const badPdf = await fetch(`${url}/api/materials/upload`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filename: "broken.pdf", content_base64: Buffer.from("not a pdf at all").toString("base64") }),
+      body: JSON.stringify({ filename: "broken.pdf", content_base64: Buffer.from("not a pdf at all").toString("base64"), canvas_id: cid }),
     });
     expect(badPdf.status).toBe(422);
   });
@@ -325,20 +328,27 @@ describe("source workspace routes", () => {
     expect(body.answers).toEqual([]);
   });
 
-  it("MaterialRepo: listForCanvas = attached + global only; updateMeta persists generation results", () => {
+  it("MaterialRepo: listForCanvas returns ONLY that workspace's sources; updateMeta persists generation results", () => {
     const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "ponder-matrepo-"));
     const { sqlite, db, close } = createDb(path.join(dir2, "m.db"));
     runMigrations(sqlite);
     const mat = new MaterialRepo(db);
     const now = Date.now();
     const cid = crypto.randomUUID();
-    const global: SourceMaterial = { id: crypto.randomUUID(), kind: "text", title: "G", content: "g", char_count: 1, canvas_id: null, summary: "", key_points: [], concepts: [], created_at: now };
-    const attached: SourceMaterial = { ...global, id: crypto.randomUUID(), title: "A", canvas_id: cid };
-    mat.insert(global);
+    const otherId = crypto.randomUUID();
+    for (const id of [cid, otherId]) {
+      db.insert(canvases).values({ id, title: `Workspace ${id.slice(0, 4)}`, created_at: now, updated_at: now }).run();
+    }
+    const base: SourceMaterial = { id: crypto.randomUUID(), kind: "text", title: "G", content: "g", char_count: 1, canvas_id: cid, summary: "", key_points: [], concepts: [], pages: [], time_map: [], indexed_at: null, chunk_count: 0, created_at: now };
+    const attached: SourceMaterial = { ...base, id: crypto.randomUUID(), title: "A" };
+    const foreign: SourceMaterial = { ...base, id: crypto.randomUUID(), title: "O", canvas_id: otherId };
+    mat.insert(base);
     mat.insert(attached);
-    mat.insert({ ...global, id: crypto.randomUUID(), title: "O", canvas_id: crypto.randomUUID() });
+    mat.insert(foreign);
 
+    // Strict workspace scoping: another workspace's source is not listed here.
     expect(mat.listForCanvas(cid).map((m) => m.title).sort()).toEqual(["A", "G"]);
+    expect(mat.listForCanvas(otherId).map((m) => m.title)).toEqual(["O"]);
     mat.updateMeta(attached.id, { summary: "An attached source.", key_points: ["p1"], concepts: ["c1"] });
     const re = mat.get(attached.id);
     expect(re?.summary).toBe("An attached source.");

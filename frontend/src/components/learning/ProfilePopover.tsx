@@ -43,8 +43,8 @@ interface Props {
 }
 
 /**
- * Personalize drawer (spec §1–2, §8): values are saved per canvas and injected as
- * concrete writing directives into every answer prompt — real behavior, not labels.
+ * Personalize drawer (spec §1-2, §8): values are saved per canvas and injected as
+ * concrete writing directives into every answer prompt - real behavior, not labels.
  * Changes apply instantly (persisted on each change) with a visible "Saved" state.
  * Audio preferences (voice output on/off, autoplay, volume, speed) live here too.
  */
@@ -72,7 +72,7 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
 
   const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="mb-5">
-      <p className="text-[11px] uppercase tracking-wide text-fog-400 mb-1.5">{label}</p>
+      <p className="text-micro uppercase tracking-wide text-ink-400 mb-1.5">{label}</p>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
         {children}
       </div>
@@ -85,7 +85,7 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
       aria-checked={active}
       onClick={onClick}
       className={`text-xs rounded-full px-2.5 py-1 border transition-colors ${
-        active ? "border-spark-500 bg-spark-500/15 text-spark-400" : "border-ink-700 text-fog-300 hover:border-ink-600"
+        active ? "border-spark-500 bg-spark-500/15 text-spark-400" : "border-ink-700 text-ink-300 hover:border-ink-600"
       }`}
     >
       {label}
@@ -98,10 +98,10 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
       open={open}
       onClose={onClose}
       title="Personalize"
-      hint="These settings change how Ponder responds — every answer adapts to them."
+      hint="These settings change how Ponder responds - every answer adapts to them."
     >
       {!canvasId ? (
-        <p className="text-sm text-fog-400">Open a canvas to personalize how Ponder teaches you there.</p>
+        <p className="text-sm text-ink-400">Open a canvas to personalize how Ponder teaches you there.</p>
       ) : (
         <>
           <Row label="Goal">
@@ -124,33 +124,33 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
               <Opt key={t.id} label={t.label} active={profile?.time === t.id} onClick={() => set({ time: t.id })} />
             ))}
           </Row>
-          <p className="text-[11px] text-fog-400 -mt-2 mb-5" role="status">
-            {save.isPending ? "Saving…" : save.isError ? "Could not save — try again" : "Saved automatically as you change settings"}
+          <p className="text-micro text-ink-400 -mt-2 mb-5" role="status">
+            {save.isPending ? "Saving…" : save.isError ? "Could not save - try again" : "Saved automatically as you change settings"}
           </p>
         </>
       )}
 
       {/* ---- voice output (spec §8) ---- */}
       <div className="border-t border-ink-700/70 pt-4">
-        <p className="text-[11px] uppercase tracking-wide text-fog-400 mb-3">Voice output</p>
+        <p className="text-micro uppercase tracking-wide text-ink-400 mb-3">Voice output</p>
 
         <div className="flex items-center justify-between py-1.5">
-          <span className="text-sm text-fog-200">Voice responses</span>
+          <span className="text-sm text-ink-200">Voice responses</span>
           <Toggle checked={audio.voiceResponses} onChange={(v) => setAudio({ voiceResponses: v })} label="Voice responses" />
         </div>
 
         <div className="flex items-center justify-between py-1.5">
-          <span className="text-sm text-fog-200">
+          <span className="text-sm text-ink-200">
             Auto-play responses
-            <span className="block text-[11px] text-fog-400">Ponder reads each answer aloud when it completes</span>
+            <span className="block text-micro text-ink-400">Ponder reads each answer aloud when it completes</span>
           </span>
           <Toggle checked={audio.autoPlay} onChange={(v) => setAudio({ autoPlay: v })} label="Auto-play responses" />
         </div>
 
         <div className="py-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-fog-200">Volume</span>
-            <span className="text-xs text-fog-400" aria-hidden="true">
+            <span className="text-sm text-ink-200">Volume</span>
+            <span className="text-xs text-ink-400" aria-hidden="true">
               {Math.round(audio.volume * 100)}%
             </span>
           </div>
@@ -162,15 +162,15 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
             value={audio.volume}
             onChange={(e) => setAudio({ volume: Number(e.target.value) })}
             onMouseUp={() => speech.stop()}
-            className="w-full mt-1.5 accent-[rgb(var(--c-spark-400))]"
+            className="w-full mt-1.5 accent-[rgb(var(--c-amber-400))]"
             aria-label={`Voice volume: ${Math.round(audio.volume * 100)} percent`}
           />
         </div>
 
         <div className="py-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-fog-200">Speed</span>
-            <span className="text-xs text-fog-400" aria-hidden="true">
+            <span className="text-sm text-ink-200">Speed</span>
+            <span className="text-xs text-ink-400" aria-hidden="true">
               {audio.rate.toFixed(2)}×
             </span>
           </div>
@@ -181,13 +181,13 @@ export function ProfilePopover({ open, onClose, openerRef }: Props) {
             step={0.02}
             value={audio.rate}
             onChange={(e) => setAudio({ rate: Number(e.target.value) })}
-            className="w-full mt-1.5 accent-[rgb(var(--c-spark-400))]"
+            className="w-full mt-1.5 accent-[rgb(var(--c-amber-400))]"
             aria-label={`Voice speed: ${audio.rate.toFixed(2)} times`}
           />
         </div>
 
         {!speech.supported && (
-          <p className="text-[11px] text-amber-500 mt-1">This browser doesn't support speech synthesis — Listen controls will be unavailable.</p>
+          <p className="text-micro text-warning-500 mt-1">This browser doesn't support speech synthesis - Listen controls will be unavailable.</p>
         )}
       </div>
     </Drawer>
@@ -206,7 +206,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${checked ? "bg-spark-500" : "bg-ink-600"}`}
     >
       <span
-        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[18px]" : "translate-x-0.5"}`}
+        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[1.125rem]" : "translate-x-0.5"}`}
         aria-hidden="true"
       />
     </button>

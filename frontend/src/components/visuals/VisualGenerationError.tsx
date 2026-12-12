@@ -14,8 +14,8 @@ export function VisualGenerationError({ message, code, kind = "diagram", onRetry
   const needsSettings = creditsRequired || ["key_required", "key_rejected", "model_unavailable", "no_image"].includes(code ?? "");
   return (
     <div className="border-t border-ink-700 px-3 py-3" role="alert" data-visual-error={creditsRequired ? "credits_required" : code ?? "generation_failed"}>
-      <p className="text-xs font-medium text-fog-100">{creditsRequired ? "Picture generation needs OpenRouter credits" : kind === "picture" ? "Picture could not be generated" : "Visual could not be generated"}</p>
-      <p className="mt-1 text-xs leading-relaxed break-words text-fog-400">
+      <p className="text-xs font-medium text-ink-100">{creditsRequired ? "Picture generation needs OpenRouter credits" : kind === "picture" ? "Picture could not be generated" : "Visual could not be generated"}</p>
+      <p className="mt-1 text-xs leading-relaxed break-words text-ink-400">
         {creditsRequired ? "Your OpenRouter account or API key has insufficient image-generation credits. Add credits to the account that owns this key, or save a funded key in Settings, then retry." : message}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">

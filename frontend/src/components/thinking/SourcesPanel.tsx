@@ -73,7 +73,7 @@ function SourceSearch({ canvasId }: { canvasId: string }) {
         }}
       >
         <input
-          className="flex-1 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-body-sm text-ink-100 focus:border-amber-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-body-sm text-ink-100 focus:border-spark-500 focus:outline-none"
           value={input}
           maxLength={300}
           onChange={(e) => setInput(e.target.value)}
@@ -139,7 +139,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
             {m.title}
           </p>
           <p className="text-micro text-ink-400 mt-0.5">
-            {Math.max(1, Math.round(m.char_count / 1000))}K chars
+            {m.char_count < 1000 ? `${m.char_count} chars` : `${(m.char_count / 1000).toFixed(1)}K chars`}
             {m.chunk_count > 0
               ? ` · ${m.chunk_count} passage${m.chunk_count === 1 ? "" : "s"} indexed`
               : m.indexed_at
@@ -157,7 +157,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
             <ul className="mt-2 space-y-0.5">
               {m.key_points.slice(0, 6).map((k, i) => (
                 <li key={i} className="text-micro text-ink-300 leading-snug">
-                  <span className="text-amber-400">·</span> {k}
+                  <span className="text-spark-400">·</span> {k}
                 </li>
               ))}
             </ul>
@@ -175,8 +175,8 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
                       key={c}
                       className={`text-micro rounded-full px-2 py-0.5 border transition-colors ${
                         active
-                          ? "border-amber-500 bg-amber-500/10 text-amber-300"
-                          : "border-ink-600 text-ink-300 hover:border-amber-500/60 hover:text-ink-100"
+                          ? "border-spark-500 bg-spark-500/10 text-spark-300"
+                          : "border-ink-600 text-ink-300 hover:border-spark-500/60 hover:text-ink-100"
                       }`}
                       onClick={() => setActiveConcept(active ? null : c)}
                       title={concepts ? `Dive into “${c}”` : c}
@@ -189,7 +189,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
               {activeConcept && concepts && (
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   <button
-                    className="text-micro text-ink-300 border border-ink-600 hover:border-amber-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
+                    className="text-micro text-ink-300 border border-ink-600 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
                     title="Explain this concept in the context of this source"
                     onClick={() => {
                       concepts.explain(activeConcept, m.id, m.title);
@@ -199,7 +199,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
                     Explain
                   </button>
                   <button
-                    className="text-micro text-ink-300 border border-ink-600 hover:border-amber-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
+                    className="text-micro text-ink-300 border border-ink-600 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
                     title="Generate a visual (diagram/chart) for this concept"
                     onClick={() => {
                       concepts.visualize(activeConcept, m.id, m.title);
@@ -209,7 +209,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
                     Visualize
                   </button>
                   <button
-                    className="text-micro text-ink-300 border border-ink-600 hover:border-amber-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
+                    className="text-micro text-ink-300 border border-ink-600 hover:border-spark-500 hover:text-ink-100 rounded-full px-2 py-0.5 transition-colors"
                     title="Practice this concept (opens once a node exists)"
                     onClick={() => {
                       concepts.practice(activeConcept, m.id, m.title);
@@ -225,7 +225,7 @@ function MaterialCard({ m, canvasId, concepts }: { m: MaterialMeta; canvasId: st
         </>
       ) : (
         <button
-          className="text-micro text-amber-400 hover:text-amber-300 mt-2"
+          className="text-micro text-spark-400 hover:text-spark-300 mt-2"
           disabled={summarize.isPending}
           onClick={() => summarize.mutate()}
           title="Generate a summary, key points, and core concepts from this source"
@@ -325,7 +325,7 @@ export function SourcesPanel({ open, onClose, canvasId, canvasTitle, onOpenNode,
                           {(job.state === "queued" || job.state === "running") && (
                             <>
                               <div className="mt-2 h-1.5 rounded-full bg-ink-700 overflow-hidden" role="progressbar" aria-valuenow={job.progress} aria-valuemin={0} aria-valuemax={100} aria-label="Transcription progress">
-                                <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
+                                <div className="h-full bg-spark-500 transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
                               </div>
                               <button className="text-micro text-ink-400 hover:text-danger-400 mt-2" onClick={() => cancelJob.mutate(job.id)}>
                                 Cancel
@@ -369,7 +369,7 @@ export function SourcesPanel({ open, onClose, canvasId, canvasTitle, onOpenNode,
                       {data.answers.map((a) => (
                         <button
                           key={a.node_id}
-                          className="w-full text-left border border-ink-700 hover:border-amber-500/60 rounded-lg px-3 py-2 transition-colors"
+                          className="w-full text-left border border-ink-700 hover:border-spark-500/60 rounded-lg px-3 py-2 transition-colors"
                           onClick={() => {
                             onOpenNode(a.node_id);
                             onClose();

@@ -19,10 +19,12 @@ interface Props {
   /** Active material id (controlled by CanvasPage when a source is pinned). */
   materialId?: string | null;
   onMaterialChange?: (id: string | null) => void;
+  /** Workspace whose sources may be pinned (required with withSources). */
+  canvasId?: string;
 }
 
 /** Global prompt bar: "Start another thread..." on the canvas (PRD FR2); hero composer on Home. */
-export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placeholder = "Start another thread…", autoFocus, withSources, materialId, onMaterialChange }: Props) {
+export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placeholder = "Start another thread…", autoFocus, withSources, materialId, onMaterialChange, canvasId }: Props) {
   const [question, setQuestion] = useState("");
   const [webSearch, setWebSearch] = useState(false);
   const [socratic, setSocratic] = useState(false);
@@ -32,9 +34,9 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
   const identity = PONDER_ICONS.find((i) => i.id === icon) ?? PONDER_ICONS[0]!;
 
   const materials = useQuery({
-    queryKey: ["materials"],
-    queryFn: api.materials,
-    enabled: withSources === true,
+    queryKey: ["materials", canvasId],
+    queryFn: () => api.materials(canvasId!),
+    enabled: withSources === true && !!canvasId,
   });
   const activeMaterial = materials.data?.find((m) => m.id === materialId);
 
@@ -45,7 +47,7 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
     onAsk({
       parent_id: null,
       branch_origin: materialId ? "material" : "thread",
-      question: socratic ? `${q} (Think with me — ask me guiding questions instead of giving the answer.)` : q,
+      question: socratic ? `${q} (Think with me - ask me guiding questions instead of giving the answer.)` : q,
       position: { x: 0, y: 0 }, // resolved to real free space by the caller
       model_speed: speed,
       web_search: webSearch,
@@ -56,7 +58,7 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
 
   const shell =
     variant === "docked"
-      ? "absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-10 w-[640px] max-w-[calc(100%_-_2rem)]"
+      ? "absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-10 w-[40rem] max-w-[calc(100%_-_2rem)]"
       : "relative w-full";
 
   const hero = variant === "hero";
@@ -68,7 +70,7 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
           <span className="flex items-center gap-1.5 text-xs text-spark-400 bg-spark-500/10 border border-spark-500/40 rounded-full px-2.5 py-1 max-w-full">
             <SourceIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">Answering from “{activeMaterial.title}”</span>
-            <button onClick={() => onMaterialChange?.(null)} className="shrink-0 hover:text-fog-100" aria-label="Stop using this source" title="Stop using this source">
+            <button onClick={() => onMaterialChange?.(null)} className="shrink-0 hover:text-ink-100" aria-label="Stop using this source" title="Stop using this source">
               <CloseIcon className="w-3 h-3" />
             </button>
           </span>
@@ -89,7 +91,7 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
         {hero && <identity.Icon className="w-5 h-5 ponder-mark shrink-0 mt-1" aria-hidden="true" />}
         <textarea
           rows={hero ? 2 : 1}
-          className={`flex-1 min-w-0 w-full resize-none bg-transparent text-fog-100 placeholder:text-fog-500 focus:outline-none leading-relaxed ${hero ? "text-base sm:text-[17px] min-h-[64px]" : "text-sm min-h-[28px]"}`}
+          className={`flex-1 min-w-0 w-full resize-none bg-transparent text-ink-100 placeholder:text-ink-500 focus:outline-none leading-relaxed ${hero ? "text-base sm:text-lg min-h-[4rem]" : "text-sm min-h-[1.75rem]"}`}
           placeholder={placeholder}
           aria-label={placeholder}
           value={question}
@@ -120,8 +122,8 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
         {hero && (
           <button
             type="button"
-            className="btn-ghost !p-2 text-fog-400"
-            title="Attach study material — add files in Library → Sources"
+            className="btn-ghost !p-2 text-ink-400"
+            title="Attach study material - add files in Library → Sources"
             aria-label="Attach a study source"
             onClick={() => {
               window.location.hash = "#/library";
@@ -139,8 +141,8 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
         />
         <button
           type="button"
-          className={`btn-ghost flex items-center gap-1.5 !px-2 !py-1.5 ${webSearch ? "!text-spark-400 bg-spark-500/10" : "text-fog-400"}`}
-          title={webSearch ? "Web search: on — answers can consult the web" : "Web search: off"}
+          className={`btn-ghost flex items-center gap-1.5 !px-2 !py-1.5 ${webSearch ? "!text-spark-400 bg-spark-500/10" : "text-ink-400"}`}
+          title={webSearch ? "Web search: on - answers can consult the web" : "Web search: off"}
           aria-pressed={webSearch}
           aria-label="Toggle web search"
           onClick={() => setWebSearch((v) => !v)}
@@ -149,8 +151,8 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
         </button>
         <button
           type="button"
-          className={`btn-ghost flex items-center gap-1.5 !px-2 !py-1.5 ${socratic ? "!text-spark-400 bg-spark-500/10" : "text-fog-400"}`}
-          title={socratic ? "Think with me: on — Ponder guides you with questions" : "Think with me — Ponder asks guiding questions instead of answering"}
+          className={`btn-ghost flex items-center gap-1.5 !px-2 !py-1.5 ${socratic ? "!text-spark-400 bg-spark-500/10" : "text-ink-400"}`}
+          title={socratic ? "Think with me: on - Ponder guides you with questions" : "Think with me - Ponder asks guiding questions instead of answering"}
           aria-pressed={socratic}
           aria-label="Toggle Socratic mode"
           onClick={() => setSocratic((v) => !v)}
@@ -158,11 +160,11 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
           <SocraticIcon className="w-4 h-4" /><span className="hidden md:inline text-xs">Think with me</span>
         </button>
         <select
-          className="ml-auto bg-ink-800 border border-ink-700 rounded-lg text-xs text-fog-300 px-2 py-1.5 focus:outline-none"
+          className="ml-auto bg-ink-800 border border-ink-700 rounded-lg text-xs text-ink-300 px-2 py-1.5 focus:outline-none"
           value={speed}
           onChange={(e) => setSpeed(e.target.value as "fast" | "quality")}
           aria-label="Model speed"
-          title="Model speed — Fast answers quicker, Quality thinks longer"
+          title="Model speed - Fast answers quicker, Quality thinks longer"
         >
           <option value="fast">Fast</option>
           <option value="quality">Quality</option>
@@ -176,19 +178,19 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
           aria-label="Ask Ponder"
           title="Ask Ponder (Enter)"
         >
-          <SendIcon className={hero ? "w-[18px] h-[18px]" : "w-4 h-4"} />
+          <SendIcon className={hero ? "w-[1.125rem] h-[1.125rem]" : "w-4 h-4"} />
         </button>
         </div>
       </form>
-      {hero && <p className="mt-2.5 text-center text-[11px] text-fog-500">Enter to ask · Shift + Enter for a new line · Visuals only when you choose them</p>}
+      {hero && <p className="mt-2.5 text-center text-micro leading-relaxed text-ink-500">Enter to ask · Shift + Enter for a new line</p>}
 
       {pickerOpen && (
         <div className="absolute bottom-full mb-2 left-0 z-30 popover-surface p-2 w-72" role="dialog" aria-label="Choose a study source">
-          <p className="text-xs font-medium text-fog-100 px-1.5 pt-0.5 pb-1">Answer from a source</p>
+          <p className="text-xs font-medium text-ink-100 px-1.5 pt-0.5 pb-1">Answer from a source</p>
           {materials.data?.map((m) => (
             <button
               key={m.id}
-              className="w-full text-left text-xs text-fog-300 hover:bg-ink-700 hover:text-fog-100 rounded-lg px-2 py-1.5 flex items-center gap-1.5"
+              className="w-full text-left text-xs text-ink-300 hover:bg-ink-700 hover:text-ink-100 rounded-lg px-2 py-1.5 flex items-center gap-1.5"
               onClick={() => {
                 onMaterialChange?.(m.id);
                 setPickerOpen(false);
@@ -200,7 +202,7 @@ export function GlobalPromptBar({ onAsk, disabled, variant = "docked", placehold
           ))}
           {materialId && (
             <button
-              className="w-full text-left text-xs text-fog-400 hover:text-fog-100 rounded-lg px-2 py-1.5"
+              className="w-full text-left text-xs text-ink-400 hover:text-ink-100 rounded-lg px-2 py-1.5"
               onClick={() => {
                 onMaterialChange?.(null);
                 setPickerOpen(false);

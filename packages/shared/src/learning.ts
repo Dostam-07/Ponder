@@ -144,7 +144,8 @@ export type GradeResult = z.infer<typeof GradeResult>;
 export const PracticeAttempt = z.object({
   id: z.string().uuid(),
   node_id: z.string().uuid().nullable(),
-  canvas_id: z.string().uuid().nullable(),
+  /** Every attempt belongs to exactly one workspace. */
+  canvas_id: z.string().uuid(),
   exercise: Exercise,
   /** what the user did */
   response: z.unknown().nullable(), // number | string | number[] | null (skipped)
@@ -159,7 +160,8 @@ export type PracticeAttempt = z.infer<typeof PracticeAttempt>;
 export const KnowledgeCard = z.object({
   id: z.string().uuid(),
   node_id: z.string().uuid().nullable().default(null), // source conversation node
-  canvas_id: z.string().uuid().nullable().default(null),
+  /** Every card belongs to exactly one workspace. */
+  canvas_id: z.string().uuid(),
   concept: z.string(),
   explanation: z.string(), // 1-3 sentences
   example: z.string().default(""),
@@ -176,7 +178,7 @@ export type KnowledgeCard = z.infer<typeof KnowledgeCard>;
 
 /* ---------------- Source Materials (spec §12) — real user content ---------------- */
 
-export const MaterialKind = z.enum(["text", "url", "pdf", "image"]);
+export const MaterialKind = z.enum(["text", "url", "pdf", "image", "docx", "pptx", "epub", "youtube", "audio"]);
 export type MaterialKind = z.infer<typeof MaterialKind>;
 
 export const SourceMaterial = z.object({
@@ -186,12 +188,25 @@ export const SourceMaterial = z.object({
   /** extracted plain text (fetched for URLs, extracted from PDFs) */
   content: z.string(),
   char_count: z.number(),
-  /** canvas this source is attached to (null = global, available everywhere) */
-  canvas_id: z.string().uuid().nullable().default(null),
+  /** The one workspace this source belongs to. Sources are never shared between tabs. */
+  canvas_id: z.string().uuid(),
   /** cached generation results so the Source Explorer lists them without re-invoking the LLM */
   summary: z.string().default(""),
   key_points: z.array(z.string()).max(8).default([]),
   concepts: z.array(z.string()).max(10).default([]),
+  /** Page ranges for documents that carry pages (PDF), used for citations. */
+  pages: z
+    .array(z.object({ page: z.number().int().min(1), start: z.number().int().min(0), end: z.number().int().min(0) }))
+    .max(5000)
+    .default([]),
+  /** Character range → start time for transcribed recordings. */
+  time_map: z
+    .array(z.object({ start: z.number().int().min(0), end: z.number().int().min(0), at_ms: z.number().int().min(0) }))
+    .max(20000)
+    .default([]),
+  /** When this source was chunked and (when possible) embedded for retrieval. */
+  indexed_at: z.number().nullable().default(null),
+  chunk_count: z.number().int().default(0),
   created_at: z.number(),
 });
 export type SourceMaterial = z.infer<typeof SourceMaterial>;
@@ -208,7 +223,7 @@ export type MaterialSummary = z.infer<typeof MaterialSummary>;
 export const MaterialUploadInput = z.object({
   filename: z.string().min(1).max(300),
   content_base64: z.string().min(1),
-  canvas_id: z.string().uuid().nullable().optional(),
+  canvas_id: z.string().uuid(),
 });
 export type MaterialUploadInput = z.infer<typeof MaterialUploadInput>;
 
@@ -231,12 +246,14 @@ export const CanvasSources = z.object({
       kind: z.string(),
       title: z.string(),
       char_count: z.number(),
-      canvas_id: z.string().uuid().nullable(),
+      canvas_id: z.string().uuid(),
       summary: z.string(),
       key_points: z.array(z.string()),
       concepts: z.array(z.string()),
       /** how many answers on this canvas cite / are grounded in this material */
       cited_by: z.number(),
+      chunk_count: z.number().int().default(0),
+      indexed_at: z.number().nullable().default(null),
       created_at: z.number(),
     }),
   ),
@@ -348,7 +365,8 @@ export type ExamResult = z.infer<typeof ExamResult>;
 /** Body for POST /api/exam/generate. */
 export const ExamRequest = z.object({
   count: z.number().int().min(3).max(10).default(5),
-  canvas_id: z.string().uuid().optional(),
+  /** Required: an exam is always generated from one workspace. */
+  canvas_id: z.string().uuid(),
 });
 export type ExamRequest = z.infer<typeof ExamRequest>;
 
@@ -361,7 +379,8 @@ export type ExamRequest = z.infer<typeof ExamRequest>;
  */
 export const ConceptMastery = z.object({
   concept: z.string(),
-  canvas_id: z.string().uuid().nullable().default(null),
+  /** Mastery is stored per workspace — the same concept in two tabs is two rows. */
+  canvas_id: z.string().uuid(),
   review_state: ReviewState,
   created_at: z.number(),
   updated_at: z.number(),
@@ -373,17 +392,132 @@ export const ExamAnswer = z.object({
   topic: z.string().min(1).max(80),
   correct: z.boolean(),
   partial: z.boolean().default(false),
+  /** 0 to 1; objective types are 0 or 1, free text can earn partial credit. */
+  score: z.number().min(0).max(1).default(0),
+  /** the grader's teaching feedback, stored so a result can be read after reload */
+  feedback: z.string().max(800).default(""),
+  concept: z.string().max(80).default(""),
+  question: z.string().max(1000).default(""),
 });
 export type ExamAnswer = z.infer<typeof ExamAnswer>;
 
 /** Body for POST /api/exam/submit. */
 export const ExamSubmitRequest = z.object({
-  canvas_id: z.string().uuid().nullable().optional(),
+  /** Required: grades only ever write mastery inside this workspace. */
+  canvas_id: z.string().uuid(),
   answers: z.array(ExamAnswer).min(1).max(20),
 });
 export type ExamSubmitRequest = z.infer<typeof ExamSubmitRequest>;
+
+/** One free-text exam answer graded by the server (rubric included). */
+export const ExamGradeRequest = z.object({
+  canvas_id: z.string().uuid(),
+  topic: z.string().min(1).max(80),
+  exercise: Exercise,
+  response: z.union([z.string().max(4000), z.array(z.string()).max(10), z.number().int()]).nullable(),
+});
+export type ExamGradeRequest = z.infer<typeof ExamGradeRequest>;
+
+export const ExamGradeResponse = z.object({
+  correct: z.boolean(),
+  partial: z.boolean(),
+  /** 0, partial credit, or 1; shown as a percentage in the review list. */
+  score: z.number().min(0).max(1),
+  feedback: z.string(),
+  concept: z.string(),
+  /** the model answer, shown as the rubric for free-text questions */
+  rubric: z.string(),
+});
+export type ExamGradeResponse = z.infer<typeof ExamGradeResponse>;
+
+/** One stored graded exam answer, readable after a reload. */
+export const ExamHistoryRow = z.object({
+  id: z.string(),
+  canvas_id: z.string().uuid(),
+  topic: z.string(),
+  concept: z.string(),
+  question: z.string(),
+  correct: z.boolean(),
+  partial: z.boolean(),
+  score: z.number(),
+  feedback: z.string(),
+  created_at: z.number(),
+});
+export type ExamHistoryRow = z.infer<typeof ExamHistoryRow>;
+
+/* ---------------- Mastery analytics (P1.6) ---------------- */
+
+export const MasteryObjective = z.object({
+  concept: z.string(),
+  attempts: z.number().int(),
+  correct: z.number().int(),
+  partial: z.number().int(),
+  accuracy: z.number().min(0).max(1),
+  /** null when the concept has no FSRS row yet (practice-only evidence). */
+  due_at: z.number().nullable(),
+  times_reviewed: z.number().int(),
+  last_attempt_at: z.number().nullable(),
+});
+export type MasteryObjective = z.infer<typeof MasteryObjective>;
+
+export const RetentionWindow = z.object({
+  days: z.number().int(),
+  /** attempts made at least this many days after the concept's first attempt */
+  eligible: z.number().int(),
+  correct: z.number().int(),
+  /** null when nothing is old enough yet (honest empty state) */
+  rate: z.number().min(0).max(1).nullable(),
+});
+export type RetentionWindow = z.infer<typeof RetentionWindow>;
+
+export const MasteryTrendPoint = z.object({
+  week_start: z.number(),
+  attempts: z.number().int(),
+  correct: z.number().int(),
+  accuracy: z.number().min(0).max(1),
+});
+export type MasteryTrendPoint = z.infer<typeof MasteryTrendPoint>;
+
+export const MasteryAnalytics = z.object({
+  canvas_id: z.string().uuid(),
+  generated_at: z.number(),
+  totals: z.object({ attempts: z.number().int(), correct: z.number().int(), partial: z.number().int(), accuracy: z.number().min(0).max(1) }),
+  /** Course completion in this workspace. */
+  completion: z.object({
+    courses: z.number().int(),
+    lessons: z.number().int(),
+    completed_lessons: z.number().int(),
+    percent: z.number().min(0).max(1),
+  }),
+  /** Days from a concept's first attempt to its first fully correct attempt. */
+  time_to_mastery: z.object({ eligible_concepts: z.number().int(), median_days: z.number().nullable() }),
+  /** Generated media actually stored in this workspace. */
+  media: z.object({ videos: z.number().int(), podcasts: z.number().int(), total_duration_ms: z.number().int(), total_bytes: z.number().int() }),
+  objectives: z.array(MasteryObjective),
+  retention: z.object({ d7: RetentionWindow, d30: RetentionWindow }),
+  /** six weekly buckets, oldest first */
+  trend: z.array(MasteryTrendPoint),
+  weak_spots: z.array(MasteryObjective),
+});
+export type MasteryAnalytics = z.infer<typeof MasteryAnalytics>;
 
 /** Canonical concept key: lowercase, trimmed, internal whitespace collapsed. */
 export function conceptKey(concept: string): string {
   return concept.trim().toLowerCase().replace(/\s+/g, " ");
 }
+
+/* ---------------- Evidence Board (one per workspace, exported with it) ---------------- */
+
+export const BoardEntryKind = z.enum(["claim", "for", "against", "question", "conclusion"]);
+export type BoardEntryKind = z.infer<typeof BoardEntryKind>;
+
+export const BoardEntry = z.object({
+  id: z.string().min(1).max(64),
+  kind: BoardEntryKind,
+  text: z.string().min(1).max(2000),
+});
+export type BoardEntry = z.infer<typeof BoardEntry>;
+
+/** The whole board for one canvas; bounded so a workspace file stays portable. */
+export const BoardEntries = z.array(BoardEntry).max(200);
+export type BoardEntries = z.infer<typeof BoardEntries>;
