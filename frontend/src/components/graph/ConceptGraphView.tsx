@@ -136,8 +136,8 @@ export function ConceptGraphView({ data, variant, courseId, moduleId, onFilter, 
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={strong ? "rgb(var(--c-amber-400))" : "rgb(var(--c-fog-500))"}
-                strokeWidth={strong ? 1.8 : 1.2}
+                stroke={strong ? "rgb(var(--c-amber-400))" : "rgb(var(--c-ink-300))"}
+                strokeWidth={strong ? 1.8 : 1.4}
                 opacity={strong ? 0.6 : 0.45}
                 strokeDasharray={e.kind === "same_answer" ? "1 4" : e.kind === "same_source" ? "4 4" : undefined}
               >

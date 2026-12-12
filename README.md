@@ -12,28 +12,38 @@ challenge, practice, and remember — all on an infinite canvas that grows with 
 
 [Features](#-features) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Architecture](#%EF%B8%8F-architecture) · [Roadmap](#%EF%B8%8F-roadmap)
 
-![tests](https://img.shields.io/badge/tests-306%20passing-brightgreen) ![local](https://img.shields.io/badge/local--first-SQLite%20%2B%20Ollama-blueviolet) ![llm](https://img.shields.io/badge/LLMs-Ollama%20%2B%20OpenRouter-green)
+![tests](https://img.shields.io/badge/tests-464%20passing-brightgreen) ![local](https://img.shields.io/badge/local--first-SQLite%20%2B%20Ollama-blueviolet) ![llm](https://img.shields.io/badge/LLMs-Ollama%20%2B%20OpenRouter-green)
 
 </div>
 
 ---
 
+## See it work
+
+The full loop, recorded in the real app on a seeded Photosynthesis workspace: build a course from a source, then walk the concept graph and read the evidence behind each idea.
+
+| Course from your own sources | Concept graph with evidence |
+|---|---|
+| ![Courses: open a course, pick a lesson, read citations](docs/screenshots/courses.gif) | ![Concept graph: open from the canvas and select a concept](docs/screenshots/graph.gif) |
+
 ## Screenshots
 
 | | |
 |---|---|
-| **Home — start with curiosity** | **Infinite canvas — thinking, mapped** |
-| ![Home in light mode: the composer is the page](docs/screenshots/home-light.png) | ![Canvas in dark mode: a real branched exploration](docs/screenshots/canvas-dark.png) |
-| **Knowledge graph — what you've explored, connected** | **Home — dark mode** |
-| ![Knowledge graph built from real exploration](docs/screenshots/knowledge-graph.png) | ![Home in dark mode](docs/screenshots/home-dark.png) |
-| **Canvas — light mode** | **Library — saved ideas, cards, sources** |
-| ![Canvas in light mode](docs/screenshots/canvas-light.png) | ![Library](docs/screenshots/library.png) |
-| **Settings — AI connections and models** | **Appearance — choose your workspace** |
-| ![Settings with masked OpenRouter key, picture model, and local model controls](docs/screenshots/settings-light.png) | ![Light and dark theme previews and workspace icons](docs/screenshots/settings-appearance.png) |
-| **Canvas history — grid view** | **Canvas history — list view** |
+| **Progress: what actually stuck** | **Concept graph: every idea has a row behind it** |
+| ![Accuracy, retention, course completion, time to mastery, generated media and weak spots](docs/screenshots/progress.png) | ![Concept graph with connection styles and an evidence panel](docs/screenshots/concept-graph.png) |
+| **Lesson with cited passages and a checkpoint** | **Video studio with chapters, transcript and checkpoint badges** |
+| ![A written lesson with verbatim source citations and an in-lesson checkpoint](docs/screenshots/lesson.png) | ![A rendered lesson video with chapters and a clickable transcript](docs/screenshots/video.png) |
+| **Spoken recall: answer from memory** | **Local agent bridge: scoped token, logged calls** |
+| ![Recall out loud prompting a question with voice and typed answer controls](docs/screenshots/spoken-recall.png) | ![Bridge panel with scopes, one-time token and a call log](docs/screenshots/agent-bridge.png) |
+| **Home: start with curiosity** | **Infinite canvas: thinking, mapped** |
+| ![Home in light mode: the composer is the page](docs/screenshots/home-light.png) | ![Canvas with real branched answers](docs/screenshots/canvas-learning.png) |
+| **Library: saved ideas, cards, sources** | **Appearance: choose your workspace** |
+| ![Library](docs/screenshots/library.png) | ![Light and dark theme previews and workspace icons](docs/screenshots/settings-appearance.png) |
+| **Canvas history: grid view** | **Canvas history: list view** |
 | ![Saved canvas cards with search, edit, rename, and delete actions](docs/screenshots/canvas-history.png) | ![Compact canvas history list with per-canvas actions](docs/screenshots/canvas-history-list.png) |
 
-*Every screenshot is captured from a real running instance — no mock data anywhere in Ponder.*
+*Every screenshot is the real running app. The workspace behind them is seeded from `server/seed-readme.ts`; its course, answers, attempts and media are real rows created by the same APIs and pipelines you use, not mock UI.*
 
 ## Why Ponder?
 
@@ -78,6 +88,21 @@ Most AI tools stop at the answer. Ponder treats the answer as a starting point:
 - **Spaced repetition** — concepts become knowledge cards scheduled with **FSRS**; Review surfaces what's due. **Exam results and recall grades also feed FSRS per knowledge-graph concept** — weak topics are pulled forward and resurface in Review automatically.
 - **Personal context** — Ponder adapts to your goal, level, style, and time budget (Profile popover).
 
+### Workspaces, courses and media
+- **Every workspace is an island** — conversations, sources, cards, courses, media, mastery and progress never cross. One workspace is active at a time; moving data between workspaces happens only through an explicit export and import, never through shared memory. A dedicated isolation test suite runs against every scoped route.
+- **Courses from your own material** — draft a plan, review it, then write lessons from the workspace's answers and indexed sources. A lesson is a typed block document (prose, example, callout, verbatim source excerpt, checkpoint) with **citations that point at real passages**, including PDF page numbers and recording timestamps. Prerequisites are derived from the plan and mastery, and can be opened deliberately.
+- **Why this lesson, and what next** — a rationale panel shows which source rows and mastery produce the plan order; after a weak checkpoint the course offers the next best lesson instead of a generic retry.
+- **Video and podcast studio** — deterministic ffmpeg slides with a local voice, per-scene checkpoints that pause playback and write mastery, WebVTT captions, a seekable transcript, and "Ask about this moment" grounded in the scene's passage. Podcasts keep the same grounding and a line-level transcript.
+- **Recordings become sources** — upload audio/video and a local Whisper transcription produces timed segments, chunks and embeddings, so later answers can cite *"at 4:12"* and the source viewer can play that moment.
+- **Concept graph** — a workspace graph of lesson objectives, source concepts and answer key terms, with four typed edge styles and an evidence panel for each node. It is derived from stored rows only; it cannot invent a concept or a prerequisite.
+- **Spoken recall** — five rounds from what is due, spoken aloud, with microphone or typed answers, an easier follow-up when a concept is shaky, and server-side grading that feeds the same FSRS schedule.
+- **Exams and real analytics** — exams accept free text, grade it with a rubric, award partial credit and store results. Progress derives accuracy, 7/30-day retention, median time to mastery, course completion, generated media, six weekly buckets and weak spots from those rows, and exports the same numbers as CSV.
+- **Workspace agent, with approval** — proposes two safe actions (make a card, save to the library), shows the exact plan, runs nothing until a separate review checkbox is ticked, logs every run, and undoes only the rows it created.
+- **Portable course packages** — export one course as a zip with its plan, lesson content, cited sources and media files; import it into another workspace on another machine, with citations and media links remapped and duplicate titles refused.
+- **Content language** — choose one of 15 languages per workspace. Course plans, lessons, video and podcast scripts are written in it; quoted source passages stay verbatim.
+- **Offline shell and preflight** — a service worker caches the built app and media it has seen, so it reopens offline; a banner names what is missing (`ollama serve`, a model pull, or the network) instead of showing an error wall.
+- **Local agent bridge** — opt-in per workspace, one hashed token with explicit `read` and `course_create` scopes, loopback-only, every authorised call logged, and revocation is immediate.
+
 ### Local-first foundations
 - **Your machine, your data** — SQLite file on disk, no accounts, no telemetry. The API binds `127.0.0.1` only.
 - **Free text models** — OpenRouter free-tier models discovered live and preferred automatically, with local Ollama as a resilient fallback (failover, rate-limit cooldowns, streaming-safe `<think>` stripping). Image generation uses separate model credits.
@@ -109,6 +134,13 @@ ollama pull gemma3:4b
 ```
 
 Or connect OpenRouter in **Settings → AI & connections**. Ask your first question from Home; Ponder creates a new canvas for it.
+
+Optional local tools, each detected at runtime with an honest message when missing:
+
+- **ffmpeg** on `PATH` for video and podcast assembly (`FFMPEG_PATH` overrides).
+- **Whisper** (`pip install openai-whisper`) for recording transcripts, or any whisper.cpp compatible CLI via `CANVAS_WHISPER_BIN`.
+- **Ollama embeddings** (`ollama pull nomic-embed-text`) for semantic retrieval; without it, retrieval falls back to keyword ranking and says so.
+- The web app installs as a PWA after one online visit and reopens offline.
 
 > **Windows / WSL note:** `node_modules` contains native binaries for esbuild,
 > Rollup, and SQLite. Do not copy `node_modules` between Windows and WSL/Linux.
@@ -248,6 +280,8 @@ Use `node scripts/capture-screenshots.mjs --terms-only` for the inline-concept i
 
 Use `node scripts/capture-screenshots.mjs --picture-errors-only` to verify credit guidance, billing/settings links, persisted picture failures, explicit retry, and mobile layout with isolated browser fixtures; no image-generation credits are spent by this check.
 
+The README's course, graph, video, progress, recall, lesson and bridge images come from a seeded local workspace (`server/seed-readme.ts`) plus real generated media; the two GIFs are screen recordings of those same flows, captured at 760 px and converted with ffmpeg.
+
 ## 🗺️ Roadmap
 
 Ponder's loop: **Question → Conversation → Context → Branch → Visualize → Research → Challenge → Practice → Create → Remember → New question.**
@@ -272,6 +306,15 @@ Ponder's loop: **Question → Conversation → Context → Branch → Visualize 
 - [x] **Highlighted-word explanations** — inline concept links in prose and sections, metadata recovery when markers are missing, contextual child cards, and reuse of existing explanations.
 - [x] **Workspace UI refresh** — grouped Settings, multiline composer, clearer sidebar navigation, consistent page surfaces, responsive layouts, and light/dark theme previews.
 
+- [x] **Strict workspace isolation** — scoped tables, a single active workspace, scoped routes, scoped evidence boards and agent logs, plus a dedicated isolation suite; export is the only multi-workspace read.
+- [x] **Courses, lessons and portable packages** — plan review, typed lesson blocks with citations, prerequisites, rationale, remediation, course completion and zip export/import.
+- [x] **Video and podcast studio** — local TTS and ffmpeg rendering, per-scene checkpoints that write mastery, WebVTT captions, transcripts and grounded "ask this moment".
+- [x] **Recordings as sources** — local Whisper transcription with timed chunks, embeddings, timestamp citations and audio playback in the source viewer.
+- [x] **Concept graph and spoken recall** — derived concept/edge graph with evidence, and five-round spoken recall with server grading.
+- [x] **Exams and mastery analytics** — free-text exam grading with rubrics, partial credit, retention windows, time to mastery, weak spots and CSV export.
+- [x] **Workspace agent and local bridge** — approval-gated agent actions with undo, and a token-scoped loopback bridge with instant revocation and a call log.
+- [x] **Content language and offline shell** — 15 generated-content languages and a cached PWA shell with an honest preflight banner.
+
 ### Planned Improvements
 
 **Large-canvas scaling benchmarks** — off-screen culling and zoom-level simplification are implemented. Further work is to measure scaling on real large canvases and use those results to guide rendering and update optimizations:
@@ -284,7 +327,7 @@ Ponder's loop: **Question → Conversation → Context → Branch → Visualize 
 
 **A. Legacy SVG scene composition (ADR-005)** — legacy `illustration` specs (scene descriptions and positioned icons) still round-trip and show their preserved data without a placeholder drawing. The new *Picture* action instead uses a real image-generation model and stores a separate `image` spec; it does not depend on the deferred icon-scene composer.
 
-**B. Lecture capture and transcription (ADR-006)** — out of scope until a suitable local speech-to-text (STT) model is available. No cloud transcription as a substitute; no mock transcripts or simulated recording functionality. The existing read-aloud and recap capabilities are retained. This is revisited only after a local model has been evaluated for accuracy, latency, hardware requirements, and privacy.
+**B. Lecture capture and transcription (ADR-006) is now shipped** as a local-only pipeline: Whisper CLI transcription, timed chunks, timestamp citations and in-viewer playback. It remains CPU-only (roughly 39 seconds for a 10-second clip including first-run model load), has no speaker labels, and never calls a cloud service. Upload limits and install hints are explicit.
 
 ### Rejected by Design
 
@@ -299,7 +342,7 @@ Ponder's loop: **Question → Conversation → Context → Branch → Visualize 
 - **ADR-003:** simulations are **deterministic client math** — the LLM only chooses which simulation and its starting parameters; trajectory, balance curves, and distributions are computed locally, so the visuals are always correct and manipulable (and never hallucinated).
 - **ADR-004:** provenance is **non-fatal** — if the audit model call fails or times out, the answer still stands; it simply gets no provenance badge rather than a fabricated one. Web-only answers are marked *added context* by rule, not by the model.
 - **ADR-005:** the **illustration visual type is schema-ready with an intentionally unexposed renderer**. Persisted illustration specs render as an honest deferred notice showing their preserved data (scene/elements/caption) — never a placeholder drawing. The Stage-3 prompt does not offer the type (guarded by tests). Implementation is gated on a renderer that meets a genuinely illustrative quality bar, per the Deliberately Deferred section above.
-- **ADR-006:** **lecture capture / transcription stays out of scope** until a local STT model meets accuracy, latency, hardware, and privacy requirements. No recording, no transcription pipeline, no cloud substitute — and no placeholder results. The existing audio-out features (read-aloud, 🎧 recap) are retained and unaffected. (Composer voice *input* is a separate, shipped typing convenience and is not lecture capture.)
+- **ADR-006 (updated):** **local recording transcription is shipped.** The engine is a local Whisper CLI (`CANVAS_WHISPER_BIN`, model via `CANVAS_WHISPER_MODEL`), never a cloud call. It stores timed segments and keeps the original recording playable with range requests; a missing engine fails with an install hint and stores nothing. No speaker labels and no word-level timestamps. (Composer voice *input* remains a separate typing convenience.)
 - **ADR-007:** import/export validates schema versions: legacy v1 (no version field) and v2 files import; unknown versions are rejected with a clear error rather than mis-imported; existing data is never overwritten (id collisions skip). The JSON file is the only sharing mechanism — no backend, no accounts, no cloud.
 - **ADR-008:** **visual generation failures are real, never masked.** `generateVisual` returns a `none` block only when a model actually answered and chose none; provider/network failures and unparseable output throw actionable errors (route → 502 with the reason, pipeline → `visual_status failed` without failing the completed answer). Model output is shape-repaired before validation (lenient JSON extraction + one level of unwrapping + the flattened-spec quirk, e.g. `{"type":"flowchart","mermaid":"…"}`, observed live from gemma3:4b). A node with no usable visual persists an honest `failed` block after a failed attempt; a previously good visual is never destroyed by a failed regeneration.
 - **Local model defaults** (`llama3.2:3b` fast / `gemma3:4b` quality) are chat-verified on this CPU-only machine — `qwen2.5:7b`/`14b` hang indefinitely on Ollama's chat path here (diagnosed 2026-10-03). Pick installed models in Settings, or override with `CANVAS_FAST_MODEL` / `CANVAS_QUALITY_MODEL`; at ~3 tok/s a full answer streams in about 1–2 minutes, and the local hard cap (10 min) is sized for that.
