@@ -334,7 +334,7 @@ export function Sidebar({
             <FlameIcon className="w-4 h-4 text-amber-400" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-ink-100 truncate">Learning streak</p>
+            <p className="text-sm font-medium text-ink-100">Learning streak</p>
             <p className="text-xs text-ink-400">{stats.data?.streak_count ?? 0} day{stats.data?.streak_count === 1 ? "" : "s"}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -342,7 +342,7 @@ export function Sidebar({
               <TargetIcon className="w-4 h-4 text-ink-400" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-ink-100 truncate">Daily goal</p>
+              <p className="text-sm font-medium text-ink-100">Daily goal</p>
               <p className="text-xs text-ink-400">Complete 1 node</p>
             </div>
           </div>
