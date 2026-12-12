@@ -20,7 +20,7 @@ challenge, practice, and remember — all on an infinite canvas that grows with 
 
 ## See it work
 
-The full loop, recorded in the real app on a seeded Photosynthesis workspace: build a course from a source, then walk the concept graph and read the evidence behind each idea.
+The full loop, recorded in the real app on a seeded Photosynthesis workspace: build a course from a source, then walk the concept graph and read the evidence behind each idea. Every capture below was refreshed against the current build on 2026-12-13.
 
 | Course from your own sources | Concept graph with evidence |
 |---|---|
