@@ -329,22 +329,22 @@ export function Sidebar({
 
       {/* Streak & Habit Tracker */}
       <div className="border-t border-ink-700 px-3 py-3">
-        <div className="flex items-center gap-3 px-2.5 py-2 rounded-lg bg-ink-900">
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15">
-            <FlameIcon className="w-4 h-4 text-amber-400" aria-hidden="true" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-ink-100">Learning streak</p>
-            <p className="text-xs text-ink-400">{stats.data?.streak_count ?? 0} day{stats.data?.streak_count === 1 ? "" : "s"}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-ink-800 border border-ink-700">
-              <TargetIcon className="w-4 h-4 text-ink-400" aria-hidden="true" />
+        <div className="space-y-2 rounded-lg bg-ink-900 px-2.5 py-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-spark-500/15">
+              <FlameIcon className="h-4 w-4 text-spark-400" aria-hidden="true" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-ink-100">Daily goal</p>
-              <p className="text-xs text-ink-400">Complete 1 node</p>
+            <p className="flex-1 text-sm font-medium text-ink-100">Learning streak</p>
+            <p className="shrink-0 text-xs tabular-nums text-ink-300">
+              {stats.data?.streak_count ?? 0} day{stats.data?.streak_count === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 border-t border-ink-700/60 pt-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-700 bg-ink-800">
+              <TargetIcon className="h-4 w-4 text-ink-400" aria-hidden="true" />
             </div>
+            <p className="flex-1 text-sm font-medium text-ink-100">Daily goal</p>
+            <p className="shrink-0 text-xs text-ink-400">Complete 1 node</p>
           </div>
         </div>
         <div className="mt-2 flex gap-2">

@@ -30,3 +30,8 @@ server/qsnap.db*
 .ui-*/
 server/data/media/
 server/data/uploads/
+
+# local tooling captures
+.freebuff/
+.claude/
+server/data/*.restore-tmp*
