@@ -28,10 +28,14 @@ import {
   NoteIcon,
   RouteIcon,
   MoreIcon,
+  GraphIcon,
+  MicIcon,
   RefreshIcon,
 } from "../components/ui/Icons";
 import { ExamSheet } from "../components/practice/ExamSheet";
 import { PracticeSheet } from "../components/practice/PracticeSheet";
+import { SpokenRecallSession } from "../components/practice/SpokenRecallSession";
+import { AITutorChat } from "../components/ask/AITutorChat";
 import { useHashRoute } from "../hooks/useHashRoute";
 import { useSpeechStore } from "../hooks/useSpeech";
 import { usePrefs } from "../hooks/usePrefs";
@@ -52,6 +56,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
   const [mapOpen, setMapOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [graphOpen, setGraphOpen] = useState(false);
+  const [recallSessionOpen, setRecallSessionOpen] = useState(false);
   const [examOpen, setExamOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [coursesOpen, setCoursesOpen] = useState(false);
@@ -59,6 +64,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
   const [profileOpen, setProfileOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [artifactsOpen, setArtifactsOpen] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [, navigate] = useHashRoute();
   const canvasTitle = useCanvasStore((s) => s.canvasTitle);
@@ -183,66 +189,53 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
           <GlobalPromptBar onAsk={onAsk} disabled={askBusy} />
           {/* contextual header: real canvas title (editable) + Personalize (spec §3-4) */}
           <CanvasHeader onOpenPersonalize={() => setProfileOpen(true)} personalizeOpen={profileOpen} />
-          {/* Canvas-level learning controls — four primary, no More dropdown */}
-          <div className="absolute left-4 top-4 z-10 lg:left-6 lg:top-6 flex flex-wrap items-center gap-2">
-            <button
-              className="canvas-tool-btn"
-              onClick={onSummarize}
-              disabled={askBusy}
-              title="Generate a session-review node from every completed node on this canvas"
-            >
+          {/* Canvas-level learning controls: four primaries, secondary tools in one menu. */}
+          <div className="absolute left-4 top-4 z-20 flex flex-wrap items-center gap-2 lg:left-6 lg:top-6">
+            <button className="canvas-tool-btn" onClick={onSummarize} disabled={askBusy} title="Generate a session-review node from every completed node on this canvas">
               <RefreshIcon className="h-3.5 w-3.5" aria-hidden="true" /> Summarize
             </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setSourcesOpen(true)}
-              title="Source Explorer: your sources and the provenance of every answer"
-            >
+            <button className="canvas-tool-btn" onClick={() => setSourcesOpen(true)} title="Source Explorer: your sources and the provenance of every answer">
               <SourceIcon className="h-3.5 w-3.5" aria-hidden="true" /> Sources
             </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setCoursesOpen(true)}
-              title="Courses: draft a plan from this workspace and read its lessons"
-            >
+            <button className="canvas-tool-btn" onClick={() => setCoursesOpen(true)} title="Courses: draft a plan from this workspace and read its lessons">
               <BookIcon className="h-3.5 w-3.5" aria-hidden="true" /> Courses
             </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setExamOpen(true)}
-              title="Test me: an exam from what you have explored"
-            >
+            <button className="canvas-tool-btn" onClick={() => setExamOpen(true)} title="Test me: an exam from what you have explored">
               <PracticeIcon className="h-3.5 w-3.5" aria-hidden="true" /> Test me
             </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setMapOpen(true)}
-              title="Thinking map: facets worth examining"
-            >
-              <GridIcon className="h-3.5 w-3.5" aria-hidden="true" /> Map
-            </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setBoardOpen(true)}
-              title="Evidence board: claims, sources, counterarguments"
-            >
-              <ListIcon className="h-3.5 w-3.5" aria-hidden="true" /> Evidence
-            </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => setArtifactsOpen(true)}
-              title="Study artifacts: guides, briefs, flashcard decks"
-            >
-              <NoteIcon className="h-3.5 w-3.5" aria-hidden="true" /> Artifacts
-            </button>
-            <button
-              className="canvas-tool-btn"
-              onClick={() => void playRecap()}
-              disabled={!speech.supported || !audio.voiceResponses}
-              title={recapBusy ? "Recapping…" : recapSpeaking ? "Stop recap" : "Spoken recap: hear what you learned"}
-            >
-              <SpeakerIcon className="h-3.5 w-3.5" aria-hidden="true" /> {recapBusy ? "Recapping…" : recapSpeaking ? "Stop" : "Recap"}
-            </button>
+            <details className="relative">
+              <summary className="canvas-tool-btn list-none [&::-webkit-details-marker]:hidden" title="More ways to study this workspace">
+                <MoreIcon className="h-3.5 w-3.5" aria-hidden="true" /> More
+              </summary>
+              <div className="popover-surface absolute left-0 top-full z-30 mt-1 w-60 p-1">
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setMapOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><GridIcon /></span> Map this space
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setBoardOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><ListIcon /></span> Evidence board
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setArtifactsOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><NoteIcon /></span> Study artifacts
+                </button>
+                <div className="my-1 border-t border-ink-700" />
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setRecallSessionOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><MicIcon /></span> Recall out loud
+                </button>
+                <button className="node-menu-item" onClick={() => void playRecap()} disabled={!speech.supported || !audio.voiceResponses}>
+                  <span className="h-3.5 w-3.5 shrink-0"><SpeakerIcon /></span>
+                  {recapBusy ? "Preparing recap" : recapSpeaking ? "Stop recap" : "Hear a recap"}
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setGraphOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><GraphIcon /></span> Open concept graph
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setMediaOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><PlayIcon /></span> Make a video
+                </button>
+                <button className="node-menu-item" onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); setPodcastOpen(true); }}>
+                  <span className="h-3.5 w-3.5 shrink-0"><MicIcon /></span> Make a podcast
+                </button>
+              </div>
+            </details>
           </div>
           {toast && (
             <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-40 popover-surface px-4 py-2 text-sm text-ink-100" role="status">
@@ -278,6 +271,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
       )}
       <ArtifactsPanel open={artifactsOpen} onClose={() => setArtifactsOpen(false)} canvasId={canvasId} canvasTitle={canvasTitle} />
       <KnowledgeGraphPanel open={graphOpen} onClose={() => setGraphOpen(false)} />
+      <SpokenRecallSession open={recallSessionOpen} onClose={() => setRecallSessionOpen(false)} />
       <CoursePanel
         open={coursesOpen}
         onClose={() => setCoursesOpen(false)}
@@ -333,6 +327,7 @@ export function CanvasPage({ canvasId, onAsk, askBusy, onSummarize, onGraphChang
       />
       {examOpen && <ExamSheet onClose={() => setExamOpen(false)} />}
       <ProfilePopover open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <AITutorChat open={tutorOpen} onClose={() => setTutorOpen(false)} />
     </CanvasProvider>
   );
 }
